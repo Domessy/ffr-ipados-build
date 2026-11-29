@@ -27,7 +27,7 @@ def build_identity():
     variant = os.environ.get('OOT2_RUNTIME_VARIANT', 'upstream-v4')
     if variant == 'upstream-v4':
         return PIN, CHAIN, None
-    if variant in ('ipad-v5', 'ipad-v6', 'ipad-v7', 'ipad-v8', 'ipad-v9', 'ipad-v10', 'ipad-v11', 'ipad-v12', 'ipad-v13', 'ipad-v14', 'ipad-v15', 'ipad-v16'):
+    if variant in ('ipad-v5', 'ipad-v6', 'ipad-v7', 'ipad-v8', 'ipad-v9', 'ipad-v10', 'ipad-v11', 'ipad-v12', 'ipad-v13', 'ipad-v14', 'ipad-v15', 'ipad-v16', 'ipad-v17'):
         data = Path(__file__).with_name(f'oot2_{variant.replace("-", "_")}_manifest.json').read_bytes()
         manifest = json.loads(data)
         return manifest['base_revision'], manifest['shader_chain'], hashlib.sha256(data).hexdigest()
@@ -72,7 +72,7 @@ def collect(temp):
                 add(p, label + '/' + p.relative_to(base).as_posix())
     add(gen / 'Info.plist', 'Gen/Info.plist')
     for p in sorted(profile.iterdir()):
-        if p.suffix == '.tsv' or p.name == 'patches.py':
+        if p.suffix == '.tsv' or p.name in ('patches.py', 'pso_manifest.tsv.gz'):
             member = 'profile/' + TITLE + '/' + p.name
             if p.name == 'patches.py' and p.is_symlink() and profile == profiles[0]:
                 # The shader-only profile refers to the registered rewriter.
