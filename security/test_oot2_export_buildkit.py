@@ -23,7 +23,7 @@ class BuildkitTests(unittest.TestCase):
         variant.start();self.addCleanup(variant.stop)
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
-        self.root = Path(t.name)
+        self.root = Path(t.name).resolve()
         self.source = self.root / 'nxnative'
         self.gen = self.source / 'dm/ios/Gen'
         self.patched = self.root / 'oot2-work/patched_v131072'

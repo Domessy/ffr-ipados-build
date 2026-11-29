@@ -56,7 +56,7 @@ def prepare_tools(root):
     subprocess.run(['git', '-C', str(root), 'apply', str(patch.resolve())], check=True)
 
 
-def inspect_ipa(path, expected_chain=None):
+def inspect_ipa(path, expected_chain=None, *, gzip_manifest=False):
     chain = CHAIN if expected_chain is None else expected_chain
     validate_zip_headers(path)
     with zipfile.ZipFile(path) as z:
@@ -75,15 +75,18 @@ def inspect_ipa(path, expected_chain=None):
         if not z.getinfo(prefix + info['CFBundleExecutable']).file_size: raise ValueError('IPA executable')
         if prefix + 'romfs.img' in names: raise ValueError('AOT requires the slim input')
         z.getinfo(prefix + f'msl/b-{chain}.img')
-        for table in TABLES: z.getinfo(prefix + 'dm/' + table)
+        for table in TABLES:
+            name = table + '.gz' if gzip_manifest and table == 'pso_manifest.tsv' else table
+            z.getinfo(prefix + 'dm/' + name)
         return prefix
 
 
-def extract_inputs(slim, output, *, mesh_pairs=False):
-    prefix = inspect_ipa(slim)
+def extract_inputs(slim, output, *, mesh_pairs=False, gzip_manifest=False):
+    prefix = inspect_ipa(slim, gzip_manifest=gzip_manifest)
     output = Path(output); output.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(slim) as z:
-        tables = TABLES + (('mesh_pairs.tsv',) if mesh_pairs else ())
+        tables = tuple(name + '.gz' if gzip_manifest and name == 'pso_manifest.tsv' else name for name in TABLES)
+        tables += (('mesh_pairs.tsv',) if mesh_pairs else ())
         for name in [f'msl/b-{CHAIN}.img'] + ['dm/' + x for x in tables]:
             dest = output / name; dest.parent.mkdir(parents=True, exist_ok=True)
             with z.open(prefix + name) as src, dest.open('wb') as dst: shutil.copyfileobj(src, dst, 8 << 20)
@@ -94,9 +97,12 @@ def compiler_command(root, inputs, cache):
     root, inputs, cache = map(Path, (root, inputs, cache))
     # Use the actual packed tables, including pso_pairs emitted by the split.
     mesh_pairs = inputs / 'dm/mesh_pairs.tsv'
+    manifest = inputs / 'dm/pso_manifest.tsv.gz'
+    if not manifest.is_file():
+        manifest = inputs / 'dm/pso_manifest.tsv'
     command = [sys.executable, str(root / 'dm/gfx/tools/pso_offline.py'),
             '--pairs', str(inputs / 'dm/shader_pairs.tsv'), '--pairs', str(inputs / 'dm/pso_pairs.tsv'),
-            '--shader-map', str(inputs / 'dm/shader_map.tsv'), '--manifest', str(inputs / 'dm/pso_manifest.tsv'),
+            '--shader-map', str(inputs / 'dm/shader_map.tsv'), '--manifest', str(manifest),
             '--msl', str(inputs / f'msl/b-{CHAIN}'), '--out', str(cache / 'bundle'), '--work', str(cache / 'work'),
             '--gpu', GPU, '--platform', 'ios', '--os-min', '27.0', '--depth', 'gl', '--jobs', '2']
 
@@ -118,9 +124,9 @@ def check_bundle(folder):
     return archive
 
 
-def compile_archive(root, slim, work, *, mesh_pairs=False):
+def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False):
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
-    inputs = extract_inputs(slim, work / 'inputs', mesh_pairs=mesh_pairs)
+    inputs = extract_inputs(slim, work / 'inputs', mesh_pairs=mesh_pairs, gzip_manifest=gzip_manifest)
     cache = work / 'cache'; cache.mkdir(exist_ok=True)
     log = work / 'aot-private.log'
     started = time.monotonic()
