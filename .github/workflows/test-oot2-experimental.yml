@@ -1,4 +1,4 @@
-name: OOT2 v17 official public Mac and iOS gates
+name: OOT2 v18 official public Mac and iOS gates
 'on':
   workflow_dispatch: null
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   public:
     env:
-      OOT2_RUNTIME_VARIANT: ipad-v17
+      OOT2_RUNTIME_VARIANT: ipad-v18
       OOT2_IPA_LAYOUT: local-bundle
     runs-on: xcode-27
     timeout-minutes: 40
@@ -25,7 +25,7 @@ jobs:
       run: |
         set -euo pipefail
         python3 -m unittest discover -s security -p 'test_oot2*.py' -q
-    - name: Validate complete official v17 source before private transfers
+    - name: Validate complete official v18 source before private transfers
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -35,8 +35,8 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 9e2d31c2ae1aca781d2e660b17289626f8433eb7
+        git -C "$SRC" fetch -q --depth 1 origin f316f3a2be4fca0fcf7ac8fd70fa1dff0e6e6648
         git -C "$SRC" checkout -q --detach FETCH_HEAD
-        python3 security/oot2_prepare_ipad_v17.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v17_public.py "$SRC" "$RUNNER_TEMP/public-v17" > "$RUNNER_TEMP/public-v17.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v17.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v17.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v17.log"
+        python3 security/oot2_prepare_ipad_v18.py "$SRC"
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v18_public.py "$SRC" "$RUNNER_TEMP/public-v18" > "$RUNNER_TEMP/public-v18.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v18.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v18.log"; exit 1; }
+        tail -15 "$RUNNER_TEMP/public-v18.log"
