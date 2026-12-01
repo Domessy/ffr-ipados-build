@@ -1,0 +1,39 @@
+{
+  "base_revision": "e237dca70272be79c6a0c6c6f45daa58d1173b4c",
+  "shader_chain": "8a3bc2cc8e34",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "6af9d066f005eb21efcfff27d51decac2b0eab35f730a0aac91e1e373b51f7f6",
+    "scripts/build_ipa_from_nsp.py": "04847190b3163c72e34f3a0e82da53fc86f5c3415ce7c80ce634f1044d465070",
+    "dm/gfx/nvn/nvn_mtl.m": "17091af7e5407909b97a9b5efe152e833fb96ad985ef7f5f33b42bcc118bb0f5",
+    "dm/gfx/tests/Makefile": "cfd73c476a490129a2ee20917e898b10dffbbaacaea54722d205f7f670b72999"
+  },
+  "seed_counts": {
+    "R": 31801,
+    "C": 3534,
+    "M": 985
+  },
+  "scope": "December 1 upstream snapshot, faster render submission, frame pacing and NDSR",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "d080dc3171375f0747a0f98ac9d690975449af5861a8c1899362b020e1c7fc5e",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_constants.inc",
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "187c04d1fb04d2c1da41772d1c4d8662335e37aaf5a990e3cc03b9138955fe42",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "57a1504f750325e240453215873754589a8f8a135d8b5ca65035e3ccffde9cc5",
+    "game.tsv": "160bf683c179daacf36570512f14902b017049eaf33183dd54fcdb1c7d18229e",
+    "patches.py": "7025b89dfcfbf67da7eaa4f803db1d60bd8394985f7cf9358c8e51a5220a92aa",
+    "shape_anchor.c": "353fcad821277b461713a97417392d32e8c85ca43dc8af787f11646e99d0e930"
+  },
+  "screen_aspect_default": "upstream iOS Match screen (auto); optional 16:9 remains available after all hooks match",
+  "upstream_commits_after_v18": 78
+}
