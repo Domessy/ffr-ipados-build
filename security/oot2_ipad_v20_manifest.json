@@ -5,7 +5,8 @@
     "dm/gfx/nvn/dmsh_chain.h": "aef34a48db828cf25efe5aafbd3c03cbb78ab9416be14c6d92101673fba2e1f4",
     "scripts/build_ipa_from_nsp.py": "45a82c91d2d3d1ebb4a67bd0a861184c3731ff1fbcf22d77ad7d17d5c502ff68",
     "dm/gfx/nvn/nvn_mtl.m": "c07111d4d7cabdfde138f8e5256779dedf17a4f9c76c262bc2bb7894462bfc94",
-    "dm/gfx/tests/Makefile": "f7c06dca09ded9f3ec594a2710cbb97863e2ecbfcc3ba2de32d9cbea069411c6"
+    "dm/gfx/tests/Makefile": "f7c06dca09ded9f3ec594a2710cbb97863e2ecbfcc3ba2de32d9cbea069411c6",
+    "dm/tools/tests/test_nsp_nup.py": "70f842c5a17170a6af9fadeec9abfd9bb0b28e213e701db6a69e8c85d20cb6ce"
   },
   "seed_counts": {
     "R": 31962,
@@ -14,7 +15,7 @@
   },
   "scope": "December 2 upstream snapshot, frame pacing, one-pass prewarm parser and Metal tool spawn",
   "gpu_runtime_validated": false,
-  "patch_sha256": "d080dc3171375f0747a0f98ac9d690975449af5861a8c1899362b020e1c7fc5e",
+  "patch_sha256": "11436465e5422dbc4178061a9889e5cb4a9e8b922f81a4cdea54dde04bfaf115",
   "new_files": [
     "dm/gfx/nvn/oot2_fullwarm_constants.inc",
     "dm/gfx/nvn/oot2_fullwarm_export.inc",
