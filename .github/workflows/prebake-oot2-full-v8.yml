@@ -906,7 +906,7 @@ jobs:
     - name: Deliver verified v20 IPA and assemble original RomFS on CachyOS
       run: |
         set -euo pipefail
-        ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 ffr-cachyos oot2-write-slim-v20 < "$RUNNER_TEMP/v20-archives/fullwarm.ipa"
+        bash security/oot2_deliver_v20.sh "$RUNNER_TEMP/v20-archives/fullwarm.ipa"
     - name: Synchroniser diagnostic prive sur succes ou echec
       if: always()
       run: |

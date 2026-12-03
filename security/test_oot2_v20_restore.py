@@ -105,6 +105,41 @@ class V20RestoreTests(unittest.TestCase):
             self.assertEqual((root / 'shader-cache-v20' / entry).read_bytes(), payload)
             self.assertEqual(previous.read_bytes(), b'previous cache')
 
+    def test_delivery_recovers_from_a_reboot_but_surfaces_other_errors(self):
+        script = Path(__file__).with_name('oot2_deliver_v20.sh')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ipa = root / 'input.ipa'
+            ipa.write_bytes(b'compiled payload')
+            fake_ssh = root / 'ssh'
+            fake_ssh.write_text(
+                '#!/bin/sh\n'
+                'if [ "$DELIVERY_CASE" = rejected ]; then exit 1; fi\n'
+                'if [ "$DELIVERY_CASE" = interrupted ]; then\n'
+                '    echo "Connection reset by peer" >&2; exit 255\n'
+                'fi\n'
+                'if [ ! -f "$RECEIVED" ]; then\n'
+                '    touch "$RECEIVED"\n'
+                '    echo "ssh: connect to host test port 22: Operation timed out" >&2; exit 255\n'
+                'fi\n'
+                'cat > "$RECEIVED"\n'
+            )
+            fake_sleep = root / 'sleep'
+            fake_sleep.write_text('#!/bin/sh\nexit 0\n')
+            for executable in (fake_ssh, fake_sleep):
+                executable.chmod(0o700)
+            env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ['PATH'],
+                       RECEIVED=str(root / 'received'))
+            for case, status in (('recover', 0), ('rejected', 1), ('interrupted', 255)):
+                with self.subTest(case=case):
+                    result = subprocess.run(
+                        ['bash', str(script), str(ipa)], env=dict(env, DELIVERY_CASE=case),
+                        capture_output=True, check=False,
+                    )
+                    self.assertEqual(result.returncode, status)
+                    self.assertEqual(b'waiting 45 seconds' in result.stdout, case == 'recover')
+            self.assertEqual((root / 'received').read_bytes(), ipa.read_bytes())
+
     @unittest.skipUnless(importlib.util.find_spec('yaml'), 'DAG check runs in the public venv with PyYAML')
     def test_workflow_only_continues_from_the_correct_job_outputs(self):
         import yaml
