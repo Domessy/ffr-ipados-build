@@ -1,4 +1,4 @@
-name: OOT2 v19 official public Mac and iOS gates
+name: OOT2 v20 official public Mac and iOS gates
 'on':
   workflow_dispatch: null
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   public:
     env:
-      OOT2_RUNTIME_VARIANT: ipad-v19
+      OOT2_RUNTIME_VARIANT: ipad-v20
       OOT2_IPA_LAYOUT: local-bundle
     runs-on: xcode-27
     timeout-minutes: 40
@@ -25,7 +25,7 @@ jobs:
       run: |
         set -euo pipefail
         python3 -m unittest discover -s security -p 'test_oot2*.py' -q
-    - name: Validate complete official v19 source before private transfers
+    - name: Validate complete official v20 source before private transfers
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -35,8 +35,8 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin e237dca70272be79c6a0c6c6f45daa58d1173b4c
+        git -C "$SRC" fetch -q --depth 1 origin 442acc3773ccd47e205f667deab07369bd1eba36
         git -C "$SRC" checkout -q --detach FETCH_HEAD
-        python3 security/oot2_prepare_ipad_v19.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v19_public.py "$SRC" "$RUNNER_TEMP/public-v19" > "$RUNNER_TEMP/public-v19.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v19.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v19.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v19.log"
+        python3 security/oot2_prepare_ipad_v20.py "$SRC"
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v20_public.py "$SRC" "$RUNNER_TEMP/public-v20" > "$RUNNER_TEMP/public-v20.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v20.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v20.log"; exit 1; }
+        tail -15 "$RUNNER_TEMP/public-v20.log"

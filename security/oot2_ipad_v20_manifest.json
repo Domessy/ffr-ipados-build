@@ -1,0 +1,40 @@
+{
+  "base_revision": "442acc3773ccd47e205f667deab07369bd1eba36",
+  "shader_chain": "c36e233b830b",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "aef34a48db828cf25efe5aafbd3c03cbb78ab9416be14c6d92101673fba2e1f4",
+    "scripts/build_ipa_from_nsp.py": "45a82c91d2d3d1ebb4a67bd0a861184c3731ff1fbcf22d77ad7d17d5c502ff68",
+    "dm/gfx/nvn/nvn_mtl.m": "c07111d4d7cabdfde138f8e5256779dedf17a4f9c76c262bc2bb7894462bfc94",
+    "dm/gfx/tests/Makefile": "f7c06dca09ded9f3ec594a2710cbb97863e2ecbfcc3ba2de32d9cbea069411c6",
+    "dm/tools/tests/test_nsp_nup.py": "70f842c5a17170a6af9fadeec9abfd9bb0b28e213e701db6a69e8c85d20cb6ce"
+  },
+  "seed_counts": {
+    "R": 31962,
+    "C": 3534,
+    "M": 987
+  },
+  "scope": "December 2 upstream snapshot, frame pacing, one-pass prewarm parser and Metal tool spawn",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "11436465e5422dbc4178061a9889e5cb4a9e8b922f81a4cdea54dde04bfaf115",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_constants.inc",
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "9ad94afefb40238efed9c46b88c4f6c83b3d552c461cf27c8cc7e027868480e4",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "a5aaaf2138a491b2bb2888892d73b1a4c1d941bac44a11888f938e2dd083d3dd",
+    "game.tsv": "160bf683c179daacf36570512f14902b017049eaf33183dd54fcdb1c7d18229e",
+    "patches.py": "7025b89dfcfbf67da7eaa4f803db1d60bd8394985f7cf9358c8e51a5220a92aa",
+    "shape_anchor.c": "353fcad821277b461713a97417392d32e8c85ca43dc8af787f11646e99d0e930"
+  },
+  "screen_aspect_default": "upstream iOS Match screen (auto); optional 16:9 remains available after all hooks match",
+  "upstream_commits_after_v19": 105
+}
