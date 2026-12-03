@@ -1671,3 +1671,11 @@ Le premier contrôle Apple 46989232599 a été annulé pour appliquer une correc
 Comparer v20 à v19 sur la même sauvegarde avec les mêmes réglages et la génération d’images désactivée. Chronométrer la première image à froid et à chaud, puis noter le framerate, la cadence et la régularité des transitions. Si ce passage est stable, essayer la génération d’images séparément au plafond de 30 FPS. En cas de fermeture, conserver `Documents/log.txt` et le JetsamEvent correspondant.
 
 Le [contrôle Apple 46989495266](https://github.com/Domessy/ffr-ipados-build/actions/runs/46989495266) a réussi sur `baa529d`. Il a validé le traducteur, les tests CPU et les lancements d’outils, la production d’archives iOS de rendu et mesh à partir de données synthétiques, leur réutilisation et la compilation de production. Le [run complet 46991965690](https://github.com/Domessy/ffr-ipados-build/actions/runs/46991965690) a été lancé le 3 décembre à 0 h 09 (Paris), sur la révision testée, en mode `build/ipad-v20/local-bundle`. La génération de l’IPA et le test M5 restent en attente.
+
+## Reprise v20 après interruption SSH du 3 décembre
+
+Le [run 46991965690](https://github.com/Domessy/ffr-ipados-build/actions/runs/46991965690) a validé l’IPA réduite sur le runner, dont 128 groupes de rendu et mesh, puis a échoué avant l’envoi à 9 h 11 (Paris). Les journaux de CachyOS indiquent un arrêt de SSH et Tailscale à 9 h 11 min 04 s pendant le redémarrage. Le délai SSH a expiré à 9 h 11 min 42 s. Les archives de finition sont restées sur le runner. Aucun artefact de livraison n’est publié.
+
+Le checkpoint de l’application a été revérifié sur CachyOS (3 442 439 477 octets) et le RomFS est disponible. Le commit `84b52f6` prévoit 12 tentatives de connexion au maximum si SSH expire ou si le réseau est inaccessible avant l’envoi. Une erreur de réception ou une rupture en cours de transfert reste visible. Les 602 tests locaux passent, dont la simulation d’un redémarrage.
+
+La [finition 47065267052](https://github.com/Domessy/ffr-ipados-build/actions/runs/47065267052) a démarré à 9 h 17 en mode `finish`. Le runner reconstruit les archives Metal depuis le checkpoint, sans retransfert du NUP ni traduction ou compilation des shaders. L’IPA finale reste en attente.
