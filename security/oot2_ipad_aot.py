@@ -124,9 +124,12 @@ def check_bundle(folder):
     return archive
 
 
-def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False):
+def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, seed_override=None):
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     inputs = extract_inputs(slim, work / 'inputs', mesh_pairs=mesh_pairs, gzip_manifest=gzip_manifest)
+    if seed_override is not None:
+        name = 'pso_manifest.tsv.gz' if gzip_manifest else 'pso_manifest.tsv'
+        shutil.copyfile(seed_override, inputs / 'dm' / name)
     cache = work / 'cache'; cache.mkdir(exist_ok=True)
     log = work / 'aot-private.log'
     started = time.monotonic()

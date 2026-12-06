@@ -1,9 +1,9 @@
-name: OOT2 v20 - complete upstream, automatic shader resume and iPad archives
+name: OOT2 v21 - complete upstream, automatic shader resume and iPad archives
 'on':
   workflow_dispatch:
     inputs:
       mode:
-        description: New genuine shader build, or finish from a verified v20 checkpoint
+        description: New genuine shader build, or finish from a verified v21 checkpoint
         type: choice
         required: true
         default: build
@@ -13,9 +13,9 @@ name: OOT2 v20 - complete upstream, automatic shader resume and iPad archives
       runtime_variant:
         type: choice
         required: true
-        default: ipad-v20
+        default: ipad-v21
         options:
-        - ipad-v20
+        - ipad-v21
       ipa_layout:
         type: choice
         required: true
@@ -36,7 +36,7 @@ jobs:
         shell: bash
     if: vars.FFR_SECURITY_READY == 'true' && inputs.mode == 'build'
     env:
-      OOT2_RUNTIME_VARIANT: ipad-v20
+      OOT2_RUNTIME_VARIANT: ipad-v21
       OOT2_IPA_LAYOUT: local-bundle
     steps:
     - name: Recuperer les scripts de cache du meme commit GitHub
@@ -155,7 +155,7 @@ jobs:
           echo 'OOT2 runner disk below initial 42 GB admission guard.' >&2
           exit 1
         fi
-    - name: Validate complete official v20 source before private transfers
+    - name: Validate complete official v21 source before private transfers
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -165,11 +165,11 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 442acc3773ccd47e205f667deab07369bd1eba36
+        git -C "$SRC" fetch -q --depth 1 origin 1005f7ef3825ab3bd51bad38c85ca85f315f095a
         git -C "$SRC" checkout -q --detach FETCH_HEAD
-        python3 security/oot2_prepare_ipad_v20.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v20_public.py "$SRC" "$RUNNER_TEMP/public-v20" > "$RUNNER_TEMP/public-v20.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v20.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v20.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v20.log"
+        python3 security/oot2_prepare_ipad_v21.py "$SRC"
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v21_public.py "$SRC" "$RUNNER_TEMP/public-v21" > "$RUNNER_TEMP/public-v21.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v21.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v21.log"; exit 1; }
+        tail -15 "$RUNNER_TEMP/public-v21.log"
     - name: Installer Tailscale en ligne de commande (sans action DNS)
       run: |
         set -euo pipefail
@@ -266,9 +266,9 @@ jobs:
         if [ "${{ inputs.ipa_layout }}" = local-bundle ]; then
           LOCAL_ROUTE=oot2-local-bundle-v6-ready
           LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V6
-          if [ "${{ inputs.runtime_variant }}" = ipad-v20 ]; then
-            LOCAL_ROUTE=oot2-local-bundle-v20-ready
-            LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V20
+          if [ "${{ inputs.runtime_variant }}" = ipad-v21 ]; then
+            LOCAL_ROUTE=oot2-local-bundle-v21-ready
+            LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V21
           elif [ "${{ inputs.runtime_variant }}" = ipad-v7 ]; then
             LOCAL_ROUTE=oot2-local-bundle-v7-ready
             LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V7
@@ -279,11 +279,11 @@ jobs:
           [[ "$LOCAL_MARK" = "$LOCAL_EXPECT" && "$LOCAL_BYTES" =~ ^[1-9][0-9]*$ ]]
           echo 'OOT2 local final assembly inputs verified before transfers.'
         fi
-    - name: Restore isolated v20 shader cache or initialize the first build
+    - name: Restore isolated v21 shader cache or initialize the first build
       run: |
         set -euo pipefail
         umask 077
-        python3 security/oot2_v20_restore.py restore
+        python3 security/oot2_v21_restore.py restore
         read -r MARK NUP_BYTES ROMFS_BYTES <<< "$(ssh -o ConnectTimeout=25 ffr-cachyos oot2-space-v1)"
         [[ "$MARK" == OOT2_SPACE_V1 && "$NUP_BYTES" =~ ^[1-9][0-9]*$ && "$ROMFS_BYTES" =~ ^[1-9][0-9]*$ ]]
         free=$(( $(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}') * 1024 ))
@@ -305,36 +305,36 @@ jobs:
         OOT2_ALLOW_PAUSE: '1'
       run: |
         set -euo pipefail
-        python3 security/oot2_v20_restore.py job
+        python3 security/oot2_v21_restore.py job
       id: compile
-    - name: Save exact v20 compiled checkpoint and require receipt
+    - name: Save exact v21 compiled checkpoint and require receipt
       run: |
         set -euo pipefail
         test -s "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa"
         read -r MARK BYTES <<< "$(ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
-          ffr-cachyos oot2-write-checkpoint-v20 < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa")"
+          ffr-cachyos oot2-write-checkpoint-v21 < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa")"
         EXPECTED_BYTES=$(wc -c < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa" | tr -d ' ')
-        [[ "$MARK" == OOT2_V20_CHECKPOINT_SAVED && "$BYTES" == "$EXPECTED_BYTES" ]]
-        echo 'Compiled v20 checkpoint saved privately; full prewarm and final IPA still pending.'
+        [[ "$MARK" == OOT2_V21_CHECKPOINT_SAVED && "$BYTES" == "$EXPECTED_BYTES" ]]
+        echo 'Compiled v21 checkpoint saved privately; full prewarm and final IPA still pending.'
       if: steps.compile.outputs.state == 'ready'
     - name: Conserver les entrees privees pour une future reconstruction du moteur
       continue-on-error: true
       env:
-        OOT2_RUNTIME_VARIANT: ipad-v20
+        OOT2_RUNTIME_VARIANT: ipad-v21
       run: |
         set -euo pipefail
-        python3 security/oot2_export_buildkit.py "$RUNNER_TEMP" "$RUNNER_TEMP/OOT2HostKit-v20.tar.zst"
-        ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 ffr-cachyos oot2-write-host-kit-v20 < "$RUNNER_TEMP/OOT2HostKit-v20.tar.zst"
+        python3 security/oot2_export_buildkit.py "$RUNNER_TEMP" "$RUNNER_TEMP/OOT2HostKit-v21.tar.zst"
+        ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 ffr-cachyos oot2-write-host-kit-v21 < "$RUNNER_TEMP/OOT2HostKit-v21.tar.zst"
       if: steps.compile.outputs.state == 'ready'
     - name: Synchroniser diagnostic prive sur succes ou echec
       if: always()
       run: |
         if [ -s "$RUNNER_TEMP/oot2-build.log" ]; then
           tail -c 33554432 "$RUNNER_TEMP/oot2-build.log" \
-            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v20 || true
+            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v21 || true
         fi
-        if [ -s "$RUNNER_TEMP/v20-archives.log" ]; then
-          tail -c 33554432 "$RUNNER_TEMP/v20-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v20 || true
+        if [ -s "$RUNNER_TEMP/v21-archives.log" ]; then
+          tail -c 33554432 "$RUNNER_TEMP/v21-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v21 || true
         fi
     - name: Fermer la connexion Tailscale ephemere
       if: always()
@@ -357,7 +357,7 @@ jobs:
         shell: bash
     if: vars.FFR_SECURITY_READY == 'true' && needs.build.result == 'success' && needs.build.outputs.state == 'paused'
     env:
-      OOT2_RUNTIME_VARIANT: ipad-v20
+      OOT2_RUNTIME_VARIANT: ipad-v21
       OOT2_IPA_LAYOUT: local-bundle
     steps:
     - name: Recuperer les scripts de cache du meme commit GitHub
@@ -476,7 +476,7 @@ jobs:
           echo 'OOT2 runner disk below initial 42 GB admission guard.' >&2
           exit 1
         fi
-    - name: Validate complete official v20 source before private transfers
+    - name: Validate complete official v21 source before private transfers
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -486,11 +486,11 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 442acc3773ccd47e205f667deab07369bd1eba36
+        git -C "$SRC" fetch -q --depth 1 origin 1005f7ef3825ab3bd51bad38c85ca85f315f095a
         git -C "$SRC" checkout -q --detach FETCH_HEAD
-        python3 security/oot2_prepare_ipad_v20.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v20_public.py "$SRC" "$RUNNER_TEMP/public-v20" > "$RUNNER_TEMP/public-v20.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v20.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v20.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v20.log"
+        python3 security/oot2_prepare_ipad_v21.py "$SRC"
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v21_public.py "$SRC" "$RUNNER_TEMP/public-v21" > "$RUNNER_TEMP/public-v21.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v21.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v21.log"; exit 1; }
+        tail -15 "$RUNNER_TEMP/public-v21.log"
     - name: Installer Tailscale en ligne de commande (sans action DNS)
       run: |
         set -euo pipefail
@@ -587,9 +587,9 @@ jobs:
         if [ "${{ inputs.ipa_layout }}" = local-bundle ]; then
           LOCAL_ROUTE=oot2-local-bundle-v6-ready
           LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V6
-          if [ "${{ inputs.runtime_variant }}" = ipad-v20 ]; then
-            LOCAL_ROUTE=oot2-local-bundle-v20-ready
-            LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V20
+          if [ "${{ inputs.runtime_variant }}" = ipad-v21 ]; then
+            LOCAL_ROUTE=oot2-local-bundle-v21-ready
+            LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V21
           elif [ "${{ inputs.runtime_variant }}" = ipad-v7 ]; then
             LOCAL_ROUTE=oot2-local-bundle-v7-ready
             LOCAL_EXPECT=OOT2_LOCAL_BUNDLE_READY_V7
@@ -600,11 +600,11 @@ jobs:
           [[ "$LOCAL_MARK" = "$LOCAL_EXPECT" && "$LOCAL_BYTES" =~ ^[1-9][0-9]*$ ]]
           echo 'OOT2 local final assembly inputs verified before transfers.'
         fi
-    - name: Restore isolated v20 shader cache or initialize the first build
+    - name: Restore isolated v21 shader cache or initialize the first build
       run: |
         set -euo pipefail
         umask 077
-        python3 security/oot2_v20_restore.py restore
+        python3 security/oot2_v21_restore.py restore
         read -r MARK NUP_BYTES ROMFS_BYTES <<< "$(ssh -o ConnectTimeout=25 ffr-cachyos oot2-space-v1)"
         [[ "$MARK" == OOT2_SPACE_V1 && "$NUP_BYTES" =~ ^[1-9][0-9]*$ && "$ROMFS_BYTES" =~ ^[1-9][0-9]*$ ]]
         free=$(( $(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}') * 1024 ))
@@ -626,36 +626,36 @@ jobs:
         OOT2_ALLOW_PAUSE: '0'
       run: |
         set -euo pipefail
-        python3 security/oot2_v20_restore.py job
+        python3 security/oot2_v21_restore.py job
       id: compile
-    - name: Save exact v20 compiled checkpoint and require receipt
+    - name: Save exact v21 compiled checkpoint and require receipt
       run: |
         set -euo pipefail
         test -s "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa"
         read -r MARK BYTES <<< "$(ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
-          ffr-cachyos oot2-write-checkpoint-v20 < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa")"
+          ffr-cachyos oot2-write-checkpoint-v21 < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa")"
         EXPECTED_BYTES=$(wc -c < "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa" | tr -d ' ')
-        [[ "$MARK" == OOT2_V20_CHECKPOINT_SAVED && "$BYTES" == "$EXPECTED_BYTES" ]]
-        echo 'Compiled v20 checkpoint saved privately; full prewarm and final IPA still pending.'
+        [[ "$MARK" == OOT2_V21_CHECKPOINT_SAVED && "$BYTES" == "$EXPECTED_BYTES" ]]
+        echo 'Compiled v21 checkpoint saved privately; full prewarm and final IPA still pending.'
       if: steps.compile.outputs.state == 'ready'
     - name: Conserver les entrees privees pour une future reconstruction du moteur
       continue-on-error: true
       env:
-        OOT2_RUNTIME_VARIANT: ipad-v20
+        OOT2_RUNTIME_VARIANT: ipad-v21
       run: |
         set -euo pipefail
-        python3 security/oot2_export_buildkit.py "$RUNNER_TEMP" "$RUNNER_TEMP/OOT2HostKit-v20.tar.zst"
-        ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 ffr-cachyos oot2-write-host-kit-v20 < "$RUNNER_TEMP/OOT2HostKit-v20.tar.zst"
+        python3 security/oot2_export_buildkit.py "$RUNNER_TEMP" "$RUNNER_TEMP/OOT2HostKit-v21.tar.zst"
+        ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 ffr-cachyos oot2-write-host-kit-v21 < "$RUNNER_TEMP/OOT2HostKit-v21.tar.zst"
       if: steps.compile.outputs.state == 'ready'
     - name: Synchroniser diagnostic prive sur succes ou echec
       if: always()
       run: |
         if [ -s "$RUNNER_TEMP/oot2-build.log" ]; then
           tail -c 33554432 "$RUNNER_TEMP/oot2-build.log" \
-            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v20 || true
+            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v21 || true
         fi
-        if [ -s "$RUNNER_TEMP/v20-archives.log" ]; then
-          tail -c 33554432 "$RUNNER_TEMP/v20-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v20 || true
+        if [ -s "$RUNNER_TEMP/v21-archives.log" ]; then
+          tail -c 33554432 "$RUNNER_TEMP/v21-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v21 || true
         fi
     - name: Fermer la connexion Tailscale ephemere
       if: always()
@@ -799,7 +799,7 @@ jobs:
           echo 'OOT2 runner disk below initial 42 GB admission guard.' >&2
           exit 1
         fi
-    - name: Validate complete official v20 source before private transfers
+    - name: Validate complete official v21 source before private transfers
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -809,11 +809,11 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 442acc3773ccd47e205f667deab07369bd1eba36
+        git -C "$SRC" fetch -q --depth 1 origin 1005f7ef3825ab3bd51bad38c85ca85f315f095a
         git -C "$SRC" checkout -q --detach FETCH_HEAD
-        python3 security/oot2_prepare_ipad_v20.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v20_public.py "$SRC" "$RUNNER_TEMP/public-v20" > "$RUNNER_TEMP/public-v20.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v20.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v20.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v20.log"
+        python3 security/oot2_prepare_ipad_v21.py "$SRC"
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v21_public.py "$SRC" "$RUNNER_TEMP/public-v21" > "$RUNNER_TEMP/public-v21.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v21.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v21.log"; exit 1; }
+        tail -15 "$RUNNER_TEMP/public-v21.log"
     - name: Installer Tailscale en ligne de commande (sans action DNS)
       run: |
         set -euo pipefail
@@ -884,38 +884,38 @@ jobs:
         chmod 600 "$HOME/.ssh/config"
         [ "$(ssh -o ConnectTimeout=15 ffr-cachyos oot2-probe-v1)" = 'OOT2_GATEWAY_V1' ]
         ssh -o ConnectTimeout=15 ffr-cachyos oot2-diagnose-v1
-    - name: Restore verified v20 checkpoint without NUP or shader compilation
+    - name: Restore verified v21 checkpoint without NUP or shader compilation
       run: |
         set -euo pipefail
         umask 077
-        read -r MARK BYTES SHA <<< "$(ssh -o ConnectTimeout=20 ffr-cachyos oot2-checkpoint-v20-info)"
-        [[ "$MARK" == OOT2_V20_CHECKPOINT_V1 && "$BYTES" =~ ^[1-9][0-9]*$ && "$SHA" =~ ^[0-9a-f]{64}$ ]]
+        read -r MARK BYTES SHA <<< "$(ssh -o ConnectTimeout=20 ffr-cachyos oot2-checkpoint-v21-info)"
+        [[ "$MARK" == OOT2_V21_CHECKPOINT_V1 && "$BYTES" =~ ^[1-9][0-9]*$ && "$SHA" =~ ^[0-9a-f]{64}$ ]]
         FREE=$(( $(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}') * 1024 ))
-        (( FREE >= BYTES + 50 * 1024**3 )) || { echo 'Insufficient disk for v20 archives.' >&2; exit 1; }
-        mkdir -p "$RUNNER_TEMP/oot2-v20"
-        python3 security/oot2_transfer.py v20-checkpoint "$BYTES" "$RUNNER_TEMP/oot2-v20/input.ipa"
-        RECEIVED_SHA=$(shasum -a 256 "$RUNNER_TEMP/oot2-v20/input.ipa" | awk '{print $1}')
+        (( FREE >= BYTES + 50 * 1024**3 )) || { echo 'Insufficient disk for v21 archives.' >&2; exit 1; }
+        mkdir -p "$RUNNER_TEMP/oot2-v21"
+        python3 security/oot2_transfer.py v21-checkpoint "$BYTES" "$RUNNER_TEMP/oot2-v21/input.ipa"
+        RECEIVED_SHA=$(shasum -a 256 "$RUNNER_TEMP/oot2-v21/input.ipa" | awk '{print $1}')
         [[ "$RECEIVED_SHA" == "$SHA" ]]
-        mv "$RUNNER_TEMP/oot2-v20/input.ipa" "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa"
-        ssh -o ConnectTimeout=20 ffr-cachyos oot2-local-bundle-v20-ready
-        echo 'Exact compiled v20 app restored; no NUP, shader translation or game executable compilation.'
+        mv "$RUNNER_TEMP/oot2-v21/input.ipa" "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa"
+        ssh -o ConnectTimeout=20 ffr-cachyos oot2-local-bundle-v21-ready
+        echo 'Exact compiled v21 app restored; no NUP, shader translation or game executable compilation.'
     - name: Compile official expanded iPad archives and strictly validate output
       run: |
         set -euo pipefail
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v20_official.py "$RUNNER_TEMP/nxnative" "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa" "$RUNNER_TEMP/v20-archives"
-    - name: Deliver verified v20 IPA and assemble original RomFS on CachyOS
+        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v21_official.py "$RUNNER_TEMP/nxnative" "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa" "$RUNNER_TEMP/v21-archives"
+    - name: Deliver verified v21 IPA and assemble original RomFS on CachyOS
       run: |
         set -euo pipefail
-        bash security/oot2_deliver_v20.sh "$RUNNER_TEMP/v20-archives/fullwarm.ipa"
+        bash security/oot2_deliver_v21.sh "$RUNNER_TEMP/v21-archives/fullwarm.ipa"
     - name: Synchroniser diagnostic prive sur succes ou echec
       if: always()
       run: |
         if [ -s "$RUNNER_TEMP/oot2-build.log" ]; then
           tail -c 33554432 "$RUNNER_TEMP/oot2-build.log" \
-            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v20 || true
+            | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-log-v21 || true
         fi
-        if [ -s "$RUNNER_TEMP/v20-archives.log" ]; then
-          tail -c 33554432 "$RUNNER_TEMP/v20-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v20 || true
+        if [ -s "$RUNNER_TEMP/v21-archives.log" ]; then
+          tail -c 33554432 "$RUNNER_TEMP/v21-archives.log" | ssh -o ConnectTimeout=20 ffr-cachyos oot2-write-archive-log-v21 || true
         fi
     - name: Fermer la connexion Tailscale ephemere
       if: always()
