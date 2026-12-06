@@ -5,6 +5,9 @@ import re
 import subprocess
 from pathlib import Path
 
+# Stable prefix of the pinned pso_skey: two 24-byte names, three stage/merge
+# bytes, then fz and fz_desc.kind. The native parser emits canonical hex.
+FRAGMENT_OVERRIDE = 2 * 24 + 3
 LIBRARY_KEY = re.compile(r'([0-9a-f]{16})(?:_b(?:gv)?)?')
 
 
@@ -35,6 +38,7 @@ def select_seed(text, shader_keys, parser):
     parsed_rows = iter(parsed)
     selected, counts, skipped = [], collections.Counter(), collections.Counter()
     canonical = set()
+    unreconstructable = 0
     for line, fields in rows:
         kind = fields[0]
         if kind == 'C':
@@ -52,12 +56,18 @@ def select_seed(text, shader_keys, parser):
             references = [vertex, fragment, task]
         if any(shader_key(key) not in shader_keys for key in references if key not in ('', '-')):
             skipped[kind] += 1
-        else:
-            selected.append(line)
-            counts[kind] += 1
+            continue
+        if kind == 'R':
+            state = bytes.fromhex(identity)
+            # warm_task only reconstructs kind 1 (readable-tile) overrides.
+            if state[FRAGMENT_OVERRIDE] and state[FRAGMENT_OVERRIDE + 1] != 1:
+                unreconstructable += 1
+                continue
+        selected.append(line)
+        counts[kind] += 1
     if next(parsed_rows, None) is not None:
         raise ValueError('excess v21 native prewarm parser output')
-    return '\n'.join(selected) + '\n', dict(counts), dict(skipped)
+    return '\n'.join(selected) + '\n', dict(counts), dict(skipped), unreconstructable
 
 
 def build_parser(root, output):

@@ -9,10 +9,10 @@ from security.oot2_prepare_ipad_v21 import PIN,CHAIN,recipe
 class V21Tests(unittest.TestCase):
     def fixture(self,root,chain=CHAIN,incomplete=False):
         pre='Payload/Game.app/';p=root/'fixture.ipa';host=bytes.fromhex('cffaedfe0c000001')+b'host'
-        seed={'C':3557,'R':33784,'M':1032};manifest=''.join(f'{k}\t{i}\n' for k,n in seed.items() for i in range(n))
+        seed={'C':3557,'R':33779,'M':1032};manifest=''.join(f'{k}\t{i}\n' for k,n in seed.items() for i in range(n))
         seed_blob=gzip.compress(manifest.encode(),mtime=0)
         archive=o.GPU+'-prewarm-00.mtl4a'
-        files={o.GPU+'.mtl4a':b'base',archive:b'full',archive[:-6]+'.keys':b'DMPSOIX2'+struct.pack('<IIQ',0 if incomplete else 1,1,123),'prewarm.tsv':f'chain\t{CHAIN}\nfiles\t1\nlines\t34816\n'.encode(),'prebuilt.tsv':f'chain\t{CHAIN}\n'.encode(),'archive.tsv':b'prewarm\t1 files (1 MB) from 34816 rows, 0 pipelines left out\n'}
+        files={o.GPU+'.mtl4a':b'base',archive:b'full',archive[:-6]+'.keys':b'DMPSOIX2'+struct.pack('<IIQ',0 if incomplete else 1,1,123),'prewarm.tsv':f'chain\t{CHAIN}\nfiles\t1\nlines\t34811\n'.encode(),'prebuilt.tsv':f'chain\t{CHAIN}\n'.encode(),'archive.tsv':b'prewarm\t1 files (1 MB) from 34811 rows, 0 pipelines left out\n'}
         report={'chain':CHAIN,'source':PIN,'recipe_sha256':recipe(),'gpu':o.GPU,'platform':'ios','host_sha256':hashlib.sha256(host).hexdigest(),'seed_counts':seed,'seed_sha256':hashlib.sha256(seed_blob).hexdigest(),'prewarm_files':1,'resources':{n:{'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for n,b in files.items()}}
         with zipfile.ZipFile(p,'w') as z:
             z.writestr(pre+'Info.plist',plistlib.dumps({'CFBundleIdentifier':'org.nxnative.0400486024dec000','CFBundleExecutable':'Game'}));z.writestr(pre+'Game',host);z.writestr(pre+f'msl/b-{chain}.img',b'synthetic library')
@@ -23,7 +23,7 @@ class V21Tests(unittest.TestCase):
             z.writestr(pre+'pso/oot2-v21.json',json.dumps(report))
         return p
     def test_official_receipt_validates_expanded_manifest_and_all_hashes(self):
-        with tempfile.TemporaryDirectory() as d:self.assertEqual(o.validate_delivery(self.fixture(Path(d)))['seed_counts']['R'],33784)
+        with tempfile.TemporaryDirectory() as d:self.assertEqual(o.validate_delivery(self.fixture(Path(d)))['seed_counts']['R'],33779)
     def test_old_chain_and_incomplete_index_are_rejected(self):
         for chain,bad in [('a9bfaeb9fa8c',False),('03a3ac831bfb',False),('26e1a5f38264',False),(CHAIN,True)]:
             with tempfile.TemporaryDirectory() as d:
@@ -72,8 +72,8 @@ class V21Tests(unittest.TestCase):
             raw=b'DMPSOIX2'+struct.pack('<IIQ',1,1,123);index.write_bytes(raw)
             o.install_indexes(src,out);self.assertEqual(archive.with_suffix('.keys').read_bytes(),raw)
     def test_metadata_coverage_cannot_silently_omit_or_misclassify_rows(self):
-        seed={'R':33784,'M':1032}
-        coverage={'render_rows':33784,'emitted_render':33211,'device_render_rows':573,'device_render_reason':'metal4_requires_fragment','mesh_rows':1032,'emitted_mesh':1002,'device_mesh_rows':30,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+        seed={'R':33779,'M':1032}
+        coverage={'render_rows':33779,'emitted_render':33206,'device_render_rows':573,'device_render_reason':'metal4_requires_fragment','mesh_rows':1032,'emitted_mesh':1002,'device_mesh_rows':30,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
         report={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{'a':{}}}
         o.metadata_coverage(report,seed,['a'])
         for key,value in [('render_rows',7137),('emitted_mesh',163),('failed_tasks',1),('pipeline_creation_used',True),('stale_keys',1)]:
@@ -81,12 +81,12 @@ class V21Tests(unittest.TestCase):
                 changed=dict(coverage);changed[key]=value
                 with self.assertRaises(ValueError):o.metadata_coverage(dict(report,coverage=changed),seed,['a'])
     def test_metadata_final_receipt_checks_all_indexed_rows(self):
-        for count in (34213,34212):
+        for count in (34208,34207):
             with tempfile.TemporaryDirectory() as d:
                 root=Path(d);source=self.fixture(root);target=root/'metadata.ipa';pre='Payload/Game.app/pso/'
                 with zipfile.ZipFile(source) as z:files={i.filename:z.read(i) for i in z.infolist()}
                 report=json.loads(files[pre+'oot2-v21.json']);archive=o.GPU+'-prewarm-00.mtl4a'
-                coverage={'render_rows':33784,'emitted_render':33211,'device_render_rows':573,'device_render_reason':'metal4_requires_fragment','mesh_rows':1032,'emitted_mesh':1002,'device_mesh_rows':30,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+                coverage={'render_rows':33779,'emitted_render':33206,'device_render_rows':573,'device_render_reason':'metal4_requires_fragment','mesh_rows':1032,'emitted_mesh':1002,'device_mesh_rows':30,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
                 metadata={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{archive:report['resources'][archive]}}
                 files[pre+'fullwarm.json']=json.dumps(metadata).encode()
                 files[pre+archive[:-6]+'.keys']=b'DMPSOIX2'+struct.pack('<II',1,count)+struct.pack('<Q',123)*count
@@ -95,7 +95,7 @@ class V21Tests(unittest.TestCase):
                 files[pre+'oot2-v21.json']=json.dumps(report).encode()
                 with zipfile.ZipFile(target,'w') as z:
                     for n,b in files.items():z.writestr(n,b)
-                if count==34213:self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
+                if count==34208:self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
                 else:
                     with self.assertRaisesRegex(ValueError,'index coverage'):o.validate_delivery(target)
     def test_wrong_resource_hash_is_rejected(self):

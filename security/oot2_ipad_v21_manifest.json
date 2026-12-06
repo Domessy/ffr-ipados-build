@@ -8,7 +8,7 @@
     "dm/gfx/tests/Makefile": "8804499afa09c9b52e6fb282d3b2b55a98d60b4852dce6618d65b0215093a090"
   },
   "seed_counts": {
-    "R": 33784,
+    "R": 33779,
     "C": 3557,
     "M": 1032
   },
@@ -45,5 +45,6 @@
     "C": 363,
     "M": 522
   },
-  "upstream_commits_after_v20": 270
+  "upstream_commits_after_v20": 270,
+  "unreconstructable_render_rows": 5
 }

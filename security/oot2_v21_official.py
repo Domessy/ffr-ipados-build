@@ -138,10 +138,11 @@ def build(root,slim,work):
     shader_keys = validate_shader_map((inputs/'dm/shader_map.tsv').read_text())
     if counts(seed_text) != profile['upstream_seed_counts']:
         raise ValueError('v21 upstream seed counts')
-    selected, seed, skipped = select_seed(seed_text, shader_keys, build_parser(root, work/'prewarm-skey'))
-    if seed != expected or skipped != profile['other_version_seed_counts']:
+    selected, seed, skipped, unreconstructable = select_seed(seed_text, shader_keys, build_parser(root, work/'prewarm-skey'))
+    if (seed != expected or skipped != profile['other_version_seed_counts']
+            or unreconstructable != profile['unreconstructable_render_rows']):
         raise ValueError('v21 prewarm rows do not match the v131072 shader map')
-    print(f'v21 prewarm rows for this version: {seed}; other versions: {skipped}', flush=True)
+    print(f'v21 prewarm rows for this version: {seed}; other versions: {skipped}; incomplete fragment state: {unreconstructable}', flush=True)
     seed_path = inputs/'dm/pso_manifest.tsv.gz'
     seed_path.write_bytes(gzip.compress(selected.encode(), mtime=0))
     selected_sha256 = digest(seed_path)
