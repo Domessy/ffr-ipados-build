@@ -4,6 +4,7 @@
 The export uses the actual iOS libraries through Metal unified libraries.
 No shader translation, guest execution, save access or device is involved.
 """
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import hashlib
 import json
@@ -125,7 +126,7 @@ def group_key(configuration, toolchain):
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
-def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False):
+def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False, workers=1):
     root, image, scripts, cache, bundle = map(Path, (root, image, scripts, cache, bundle))
     coverage = validate_export(scripts)
     sys.path.insert(0, str(root.resolve() / 'dm/gfx/tools')); import pso_offline as po
@@ -138,7 +139,8 @@ def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False):
             'gib': round(sum(item['bytes'] for item in archives.values()) / 1024**3, 2)}))
         os.replace(temporary, path)
     progress(0)
-    for index, script in enumerate(sorted(scripts.glob('prewarm-*.mtl4-json'))):
+    def compile_group(group):
+        index, script = group
         work = cache / f'{index:05d}'; work.mkdir(exist_ok=True)
         data = materialize(json.loads(script.read_text()), image, work / 'libraries', po)
         key = group_key(data, toolchain); key_file = work / 'key'; archive = work / f'{GPU}.mtl4a'; checksum = work / 'sha256'
@@ -154,7 +156,9 @@ def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False):
             if part.stat().st_size < 32: raise ValueError('full prewarm archive empty')
             os.replace(part, archive)
             checksum.write_text(digest(archive) + '\n'); key_file.write_text(key + '\n')
-        else: reused += 1
+            cached = False
+        else:
+            cached = True
         subprocess.run([str(root / 'dm/gfx/tests/oot2_fullwarm_export'), '--validate-archive', str(archive)], check=True)
         shutil.rmtree(work / 'libraries')
         name = f'{GPU}-prewarm-{index:05d}.mtl4a'
@@ -168,9 +172,16 @@ def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False):
             os.replace(temporary, target)
         else:
             shutil.copyfile(archive, target)
-        archives[name] = {'bytes': target.stat().st_size, 'sha256': digest(target), 'key': key}
-        progress(index+1)
-        print(f'Full prewarm: groups={index+1}/{coverage["periods"]}; progress={100*(index+1)/coverage["periods"]:.1f}%', flush=True)
+        return name, {'bytes': target.stat().st_size, 'sha256': digest(target), 'key': key}, cached
+
+    groups = list(enumerate(sorted(scripts.glob('prewarm-*.mtl4-json'))))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for start in range(0, len(groups), workers):
+            for index, (name, entry, cached) in enumerate(pool.map(compile_group, groups[start:start + workers]), start + 1):
+                archives[name] = entry
+                reused += cached
+                progress(index)
+                print(f'Full prewarm: groups={index}/{coverage["periods"]}; progress={100*index/coverage["periods"]:.1f}%', flush=True)
     report = {'format': 1, 'chain': CHAIN, 'gpu': GPU, 'platform': 'ios', 'coverage': coverage, 'archives': archives,
               'metal_tt': toolchain, 'reused_groups': reused, 'index_mode': 'Metal descriptor lookup; no Mac filename/digest index copied'}
     for stale in bundle.glob(GPU + '-prewarm-*.mtl4a'):
