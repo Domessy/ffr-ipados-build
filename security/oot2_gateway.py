@@ -64,6 +64,10 @@ try:
     from .oot2_v22_gateway import ROUTES as V22_ROUTES
 except ImportError:
     from oot2_v22_gateway import ROUTES as V22_ROUTES
+try:
+    from .oot2_v23_gateway import ROUTES as V23_ROUTES
+except ImportError:
+    from oot2_v23_gateway import ROUTES as V23_ROUTES
 
 try:
     from .oot2_v13_gateway import ROUTES as V13_ROUTES
@@ -109,7 +113,7 @@ ROUTES = frozenset({
     "oot2-write-host-kit-v8", "oot2-write-slim-v8", "oot2-local-bundle-v8-ready",
     "oot2-write-host-kit-v1",
     "oot2-write-host-kit-v5", "oot2-write-host-kit-v6", "oot2-write-slim-v6", "oot2-local-bundle-v6-ready",
-}) | V9_ROUTES | V10_ROUTES | V11_ROUTES | V12_ROUTES | V13_ROUTES | V14_ROUTES | V15_ROUTES | V16_ROUTES | V17_ROUTES | V18_ROUTES | V19_ROUTES | V20_ROUTES | V21_ROUTES | V22_ROUTES
+}) | V9_ROUTES | V10_ROUTES | V11_ROUTES | V12_ROUTES | V13_ROUTES | V14_ROUTES | V15_ROUTES | V16_ROUTES | V17_ROUTES | V18_ROUTES | V19_ROUTES | V20_ROUTES | V21_ROUTES | V22_ROUTES | V23_ROUTES
 
 
 def nup_file():
@@ -234,6 +238,12 @@ def dispatch(command, parent):
         except ImportError:
             from oot2_v22_gateway import dispatch as v22_dispatch
         return v22_dispatch(command,parent,ROOT,OUTPUT,lambda:release_identity(nup_file()))
+    if command in V23_ROUTES:
+        try:
+            from .oot2_v23_gateway import dispatch as v23_dispatch
+        except ImportError:
+            from oot2_v23_gateway import dispatch as v23_dispatch
+        return v23_dispatch(command,parent,ROOT,OUTPUT,lambda:release_identity(nup_file()))
     if command in V14_ROUTES:
         try:
             from .oot2_v14_gateway import dispatch as v14_dispatch

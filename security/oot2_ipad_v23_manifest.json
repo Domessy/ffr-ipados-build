@@ -1,0 +1,49 @@
+{
+  "base_revision": "bb6e5fc1b7030c414a4c6df21ad75d2280fced45",
+  "shader_chain": "7da50c4bfa59",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "a852490783e8ac121500df23c4c8d1c3495778e04b1a85d18ec33212353377c0",
+    "scripts/build_ipa_from_nsp.py": "e2f55d8bdec1ab2bb0a5f4059ff592e3a000d5a75af6eeeb20ec04525f2f07d5",
+    "dm/gfx/nvn/nvn_mtl.m": "8814a89b64c9f5f4853c6d1d483cb7e656eefdc51a070820e9a3c19d768f976c",
+    "dm/gfx/tests/Makefile": "64ef2d3eed048853b64ebbe9533bcb881e1543c4dc0795d605f0838b128abd47"
+  },
+  "seed_counts": {
+    "R": 54959,
+    "C": 3557,
+    "M": 1820
+  },
+  "scope": "December 10 upstream snapshot, OOT2 mesh subgroup translation, Vert+ synchronization and NVN texture fixes",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "8e1786b886d4f910cc4e9c21f7f78f20421ebd21e01454b037bf979a5948d7b5",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "f649283a0ad36c0eef99c6ba7dfd59515839a0e8e312b7c7714946757adf784b",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "48e8a1280d550eb453722498b0594b139dc30adc082c27358b5f548435764106",
+    "game.tsv": "160bf683c179daacf36570512f14902b017049eaf33183dd54fcdb1c7d18229e",
+    "patches.py": "4e2063071d81787d672640f4f7f2b4530d0e1e6cbf0eb236eddaa40052f46674",
+    "shape_anchor.c": "e77b2b496974be2678765976813e237d2bf57dafa0a43e33818c9244fd9802c1"
+  },
+  "screen_aspect_default": "upstream iOS Match screen (auto); optional 16:9 remains available after all hooks match",
+  "upstream_seed_counts": {
+    "R": 68332,
+    "C": 3920,
+    "M": 2342
+  },
+  "other_version_seed_counts": {
+    "R": 13368,
+    "C": 363,
+    "M": 522
+  },
+  "unreconstructable_render_rows": 5,
+  "upstream_commits_after_v22": 110
+}
