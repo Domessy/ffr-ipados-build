@@ -15,6 +15,9 @@ except ImportError:
     from oot2_v23_seed import build_parser, select_seed
     from oot2_local_bundle import validate_zip_headers,extra_fields
 GPU='applegpu_g17g'
+# The pinned upstream list is 72,657,616 bytes after inflation, before
+# filtering it down to this game's version. Keep both reads bounded.
+MAX_EXPANDED_SEED_BYTES = 80 << 20
 def counts(text):return dict(collections.Counter(l.split('\t',1)[0] for l in text.splitlines() if l and not l.startswith('#')))
 def read_seed(archive, prefix):
     # The profile pin identifies one deterministic upstream gzip stream.
@@ -23,7 +26,7 @@ def read_seed(archive, prefix):
         if packed.read(1):
             raise ValueError('v23 compressed seed exceeds bound')
     with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
-        text = stream.read(64 << 20)
+        text = stream.read(MAX_EXPANDED_SEED_BYTES)
         if stream.read(1):
             raise ValueError('v23 expanded seed exceeds bound')
     return text.decode('utf-8'), hashlib.sha256(raw).hexdigest()

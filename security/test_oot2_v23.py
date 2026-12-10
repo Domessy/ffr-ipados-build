@@ -22,6 +22,20 @@ class V23Tests(unittest.TestCase):
             for n,b in files.items():z.writestr(pre+'pso/'+n,b)
             z.writestr(pre+'pso/oot2-v23.json',json.dumps(report))
         return p
+    def test_seed_expansion_accepts_the_bound_and_rejects_an_extra_byte(self):
+        for size in (32, 33):
+            with self.subTest(size=size), tempfile.TemporaryDirectory() as d:
+                fixture = Path(d) / 'seed.zip'
+                packed = gzip.compress(b'x' * size, mtime=0)
+                with zipfile.ZipFile(fixture, 'w') as archive:
+                    archive.writestr('dm/pso_manifest.tsv.gz', packed)
+                with zipfile.ZipFile(fixture) as archive, patch.object(o, 'MAX_EXPANDED_SEED_BYTES', 32):
+                    if size == 32:
+                        self.assertEqual(o.read_seed(archive, ''), ('x' * size, hashlib.sha256(packed).hexdigest()))
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'expanded seed exceeds bound'):
+                            o.read_seed(archive, '')
+
     def test_official_receipt_validates_expanded_manifest_and_all_hashes(self):
         with tempfile.TemporaryDirectory() as d:self.assertEqual(o.validate_delivery(self.fixture(Path(d)))['seed_counts']['R'],54959)
     def test_old_chain_and_incomplete_index_are_rejected(self):
