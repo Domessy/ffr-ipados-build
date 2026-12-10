@@ -161,7 +161,12 @@ class V23RestoreTests(unittest.TestCase):
             nup=[i for i,s in enumerate(steps) if 'security/oot2_transfer.py nup' in s.get('run','')]
             self.assertLess(restores[0],nup[0])
         self.assertIn(g.CHECKPOINT_INFO,next(s['run'] for s in jobs['finish']['steps'] if 'oot2-checkpoint-v23-info' in s.get('run','')))
-        for job in jobs.values():
+        for name, job in jobs.items():
             scripts = '\n'.join(step.get('run','') for step in job['steps'])
-            self.assertIn('security/oot2_v23_public.py', scripts)
             self.assertIn('bb6e5fc1b7030c414a4c6df21ad75d2280fced45', scripts)
+            if name == 'finish':
+                self.assertEqual(job['timeout-minutes'], 360)
+                self.assertNotIn('security/oot2_v23_public.py', scripts)
+                self.assertLess(scripts.index('tool_lock.py'), scripts.index('oot2-checkpoint-v23-info'))
+            else:
+                self.assertLess(scripts.index('security/oot2_v23_public.py'), scripts.index('oot2-write-checkpoint-v23'))

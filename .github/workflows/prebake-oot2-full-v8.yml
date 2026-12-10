@@ -674,7 +674,7 @@ jobs:
     - build
   finish:
     runs-on: xcode-27
-    timeout-minutes: 345
+    timeout-minutes: 360
     defaults:
       run:
         shell: bash
@@ -799,7 +799,7 @@ jobs:
           echo 'OOT2 runner disk below initial 42 GB admission guard.' >&2
           exit 1
         fi
-    - name: Validate complete official v23 source before private transfers
+    - name: Verify pinned v23 source and tools for the validated checkpoint
       run: |
         set -euo pipefail
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -812,8 +812,8 @@ jobs:
         git -C "$SRC" fetch -q --depth 1 origin bb6e5fc1b7030c414a4c6df21ad75d2280fced45
         git -C "$SRC" checkout -q --detach FETCH_HEAD
         python3 security/oot2_prepare_ipad_v23.py "$SRC"
-        "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v23_public.py "$SRC" "$RUNNER_TEMP/public-v23" > "$RUNNER_TEMP/public-v23.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v23.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v23.log"; exit 1; }
-        tail -15 "$RUNNER_TEMP/public-v23.log"
+        # The checkpoint is published only after the full Apple gate passes in build or resume.
+        "$RUNNER_TEMP/oot2-venv/bin/python" "$SRC/dm/gfx/tools/tool_lock.py" --check-tools
     - name: Installer Tailscale en ligne de commande (sans action DNS)
       run: |
         set -euo pipefail
