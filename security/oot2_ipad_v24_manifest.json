@@ -1,0 +1,48 @@
+{
+  "base_revision": "220141257ced2567d46e529ad903916d121d8e78",
+  "shader_chain": "8c76fb9e5c5b",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "0cdbe0a8a1756e7b082130274defa04e5903e4eca7fc7020c0b6f4b596315f6f",
+    "scripts/build_ipa_from_nsp.py": "6b3bd80788ec0b9a0addce745183ecefde63ae405337c9e18c2c5b3d596faf77",
+    "dm/gfx/nvn/nvn_mtl.m": "d210b540d352d3cc3664ec43a9e9a9d9384fd72effddeaa7c20b941b4258eb97",
+    "dm/gfx/tests/Makefile": "0eac83d10e94f4d4eec16af7e7c70bf9db7bd3951692b3095666f54f7f8c79c9"
+  },
+  "seed_counts": {
+    "R": 61731,
+    "C": 3557,
+    "M": 1954
+  },
+  "scope": "December 17 upstream snapshot, iOS Metal 4 defaults and archive lookups, OOT2 structural patches",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "8e1786b886d4f910cc4e9c21f7f78f20421ebd21e01454b037bf979a5948d7b5",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "b58e2b3e69cc6ae6ce6b92b5df2dcbb8ae6e4e755cf4d1a546f29a84d2da656c",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "1ae4ed20d3b66ab48fd6678eb79dffae1c0278aba2ba7355b4973f150a7a3804",
+    "game.tsv": "cd6df864b5b1c44ca8f6385deec2623acf5edc1febe6d732e834189556b5d9cb",
+    "patches.py": "1f0e56d61292e11981a271cd04409cfab10ce011bf8e996e936189d7ae555e31"
+  },
+  "screen_aspect_default": "Upstream sized-layer presentation; per-game Vert+ removed by upstream",
+  "upstream_seed_counts": {
+    "R": 75118,
+    "C": 3920,
+    "M": 2478
+  },
+  "other_version_seed_counts": {
+    "R": 13382,
+    "C": 363,
+    "M": 524
+  },
+  "unreconstructable_render_rows": 5,
+  "upstream_commits_after_v23": 440
+}
