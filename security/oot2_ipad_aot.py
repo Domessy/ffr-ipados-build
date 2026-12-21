@@ -93,7 +93,7 @@ def extract_inputs(slim, output, *, mesh_pairs=False, gzip_manifest=False):
     return output
 
 
-def compiler_command(root, inputs, cache):
+def compiler_command(root, inputs, cache, *, jobs=2):
     root, inputs, cache = map(Path, (root, inputs, cache))
     # Use the actual packed tables, including pso_pairs emitted by the split.
     mesh_pairs = inputs / 'dm/mesh_pairs.tsv'
@@ -104,7 +104,7 @@ def compiler_command(root, inputs, cache):
             '--pairs', str(inputs / 'dm/shader_pairs.tsv'), '--pairs', str(inputs / 'dm/pso_pairs.tsv'),
             '--shader-map', str(inputs / 'dm/shader_map.tsv'), '--manifest', str(manifest),
             '--msl', str(inputs / f'msl/b-{CHAIN}'), '--out', str(cache / 'bundle'), '--work', str(cache / 'work'),
-            '--gpu', GPU, '--platform', 'ios', '--os-min', '27.0', '--depth', 'gl', '--jobs', '2']
+            '--gpu', GPU, '--platform', 'ios', '--os-min', '27.0', '--depth', 'gl', '--jobs', str(jobs)]
 
 
     if mesh_pairs.is_file():
@@ -124,7 +124,7 @@ def check_bundle(folder):
     return archive
 
 
-def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, seed_override=None):
+def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, seed_override=None, jobs=2):
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     inputs = extract_inputs(slim, work / 'inputs', mesh_pairs=mesh_pairs, gzip_manifest=gzip_manifest)
     if seed_override is not None:
@@ -134,7 +134,7 @@ def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, 
     log = work / 'aot-private.log'
     started = time.monotonic()
     with log.open('wb') as output:
-        proc = subprocess.Popen(compiler_command(root, inputs, cache), stdout=output, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(compiler_command(root, inputs, cache, jobs=jobs), stdout=output, stderr=subprocess.STDOUT)
         while True:
             try: rc = proc.wait(timeout=30); break
             except subprocess.TimeoutExpired:

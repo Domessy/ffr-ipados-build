@@ -1,0 +1,48 @@
+{
+  "base_revision": "26f4b039faadd6cc0597f8f1d0c8f5e5652f3885",
+  "shader_chain": "03ac5fcb11a4",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "4e3944d3098eae781cceb808a26b660effc4df85dd356b0ddf702352642de98c",
+    "scripts/build_ipa_from_nsp.py": "f6f7f6acf1e5f125c18e5005c41445ef2ec5bdcbdd4758a62c20ad1a5be53268",
+    "dm/gfx/nvn/nvn_mtl.m": "56e63c39682840dfcb7807c9ac8e9bafebb4f4b483e72bbba8a9266a48830613",
+    "dm/gfx/tests/Makefile": "d5cea186071e461a3afeff1331abb24d9a3faa3af34ea05c8671d4334e4e7110"
+  },
+  "seed_counts": {
+    "R": 68666,
+    "C": 3557,
+    "M": 1959
+  },
+  "scope": "December 21 snapshot, archive pipeline cache rotation, swapchain acquisition and NVN coherence",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "8e1786b886d4f910cc4e9c21f7f78f20421ebd21e01454b037bf979a5948d7b5",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "49045e742e25d50f1ddac11e6f09eff0b7130b7134720368658172d924f7d768",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "7839ec2355fe50ed7e0fa50ecaf96d5453a32934fb6716ac45ba6fa323cc475b",
+    "game.tsv": "cd6df864b5b1c44ca8f6385deec2623acf5edc1febe6d732e834189556b5d9cb",
+    "patches.py": "1f0e56d61292e11981a271cd04409cfab10ce011bf8e996e936189d7ae555e31"
+  },
+  "screen_aspect_default": "Upstream sized-layer presentation; per-game Vert+ removed by upstream",
+  "upstream_seed_counts": {
+    "R": 82112,
+    "C": 3922,
+    "M": 2483
+  },
+  "other_version_seed_counts": {
+    "R": 13441,
+    "C": 365,
+    "M": 524
+  },
+  "unreconstructable_render_rows": 5,
+  "upstream_commits_after_v24": 149
+}
