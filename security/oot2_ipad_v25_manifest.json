@@ -14,7 +14,7 @@
   },
   "scope": "December 21 snapshot, archive pipeline cache rotation, swapchain acquisition and NVN coherence",
   "gpu_runtime_validated": false,
-  "patch_sha256": "8e1786b886d4f910cc4e9c21f7f78f20421ebd21e01454b037bf979a5948d7b5",
+  "patch_sha256": "1c0e0268bb1fd26dfc7575e18a23cc03e65de07a05f98eeb83228302beb59c0a",
   "new_files": [
     "dm/gfx/nvn/oot2_fullwarm_export.inc",
     "dm/gfx/tests/oot2_fullwarm_harness.m"
@@ -44,5 +44,8 @@
     "M": 524
   },
   "unreconstructable_render_rows": 5,
-  "upstream_commits_after_v24": 149
+  "upstream_commits_after_v24": 149,
+  "bias_clamp_render_rows": 6518,
+  "device_render_rows": 767,
+  "device_mesh_rows": 38
 }

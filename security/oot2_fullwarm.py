@@ -83,7 +83,7 @@ def validate_export(directory):
     return meta
 
 
-def materialize(configuration, image, destination, po):
+def materialize(configuration, image, destination, po, *, embedded_libraries=None):
     """Resolve exact iOS IR bytes; specialize secondary entries in isolated libs.
 
     No Mac IR, generated shader, renamed chain or copied Mac index is accepted.
@@ -95,16 +95,18 @@ def materialize(configuration, image, destination, po):
     for item in cfg['libraries']:
         name = item['path']
         if not re.fullmatch(r'[A-Za-z0-9_.@-]{1,180}\.metallib', name): raise ValueError('full prewarm library path')
-        raw = (source / name).read_bytes()
+        embed = (embedded_libraries or {}).get(name)
+        raw = (source / name).read_bytes() if embed is None else embed
         target = destination / name; target.write_bytes(raw)
         item['path'] = str(target.resolve()); by_label[item['label']] = target
-        declarations[item['label']] = po.constants(target)
     fds = cfg['function_descriptors']
     functions = {f['label']: f for f in fds['library_function_descriptors']}
     for special in fds.get('specialized_function_descriptors', []):
         fn = functions.get(special['function_descriptor'].removeprefix('fnd:'))
         if fn is None: raise ValueError('full prewarm nested specialization')
         label = fn['library'].removeprefix('lib:'); name = fn['name']
+        if label not in declarations:
+            declarations[label] = po.constants(by_label[label])
         if not po.needs_cut(declarations[label], name): continue
         cut_label = label + '_' + name
         if cut_label not in by_label:
@@ -126,7 +128,7 @@ def group_key(configuration, toolchain):
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
-def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False, workers=1):
+def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False, workers=1, embedded_libraries=None):
     root, image, scripts, cache, bundle = map(Path, (root, image, scripts, cache, bundle))
     coverage = validate_export(scripts)
     sys.path.insert(0, str(root.resolve() / 'dm/gfx/tools')); import pso_offline as po
@@ -140,9 +142,10 @@ def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False, w
         os.replace(temporary, path)
     progress(0)
     def compile_group(group):
-        index, script = group
+        index, configuration = group
         work = cache / f'{index:05d}'; work.mkdir(exist_ok=True)
-        data = materialize(json.loads(script.read_text()), image, work / 'libraries', po)
+        data = materialize(configuration, image, work / 'libraries', po,
+                           embedded_libraries=embedded_libraries)
         key = group_key(data, toolchain); key_file = work / 'key'; archive = work / f'{GPU}.mtl4a'; checksum = work / 'sha256'
         if not (archive.is_file() and not archive.is_symlink() and key_file.is_file() and checksum.is_file()
                 and key_file.read_text().strip() == key and checksum.read_text().strip() == digest(archive)):
@@ -175,9 +178,26 @@ def compile_lists(root, image, scripts, cache, bundle, *, link_archives=False, w
         return name, {'bytes': target.stat().st_size, 'sha256': digest(target), 'key': key}, cached
 
     groups = list(enumerate(sorted(scripts.glob('prewarm-*.mtl4-json'))))
+    if embedded_libraries:
+        # Exercise the new embedded input on real iOS Metal before scheduling
+        # the remaining archives. The archive keeps its original index.
+        for position, (index, script) in enumerate(groups):
+            configuration = json.loads(script.read_text())
+            if any(lib['path'] in embedded_libraries for lib in configuration['libraries']):
+                name, entry, cached = compile_group((index, configuration))
+                archives[name] = entry
+                reused += cached
+                progress(1)
+                groups.pop(position)
+                print('Full prewarm: iOS embedded shader archive validated.', flush=True)
+                break
+        else:
+            raise ValueError('full prewarm embedded library was not referenced')
+    completed = len(archives)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for start in range(0, len(groups), workers):
-            for index, (name, entry, cached) in enumerate(pool.map(compile_group, groups[start:start + workers]), start + 1):
+            batch = [(index, json.loads(script.read_text())) for index, script in groups[start:start + workers]]
+            for index, (name, entry, cached) in enumerate(pool.map(compile_group, batch), completed + start + 1):
                 archives[name] = entry
                 reused += cached
                 progress(index)

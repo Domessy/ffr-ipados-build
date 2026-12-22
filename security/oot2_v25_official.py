@@ -19,6 +19,43 @@ GPU='applegpu_g17g'
 # The pinned upstream list is 86,952,903 bytes after inflation, before
 # filtering it down to this game's version. Keep both reads bounded.
 MAX_EXPANDED_SEED_BYTES = 96 << 20
+BIAS_METALLIB = 'oot2-host-bias-clamp.metallib'
+BIAS_FUNCTIONS = (b'bc_fs_greater', b'bc_fs_less', b'bc_fs_any')
+MAX_HOST_BYTES = 192 << 20
+
+
+def embedded_bias_library(host):
+    """Recover the original iOS metallib from the host's read-only data."""
+    if not host.startswith(bytes.fromhex('cffaedfe0c000001')):
+        raise ValueError('v25 host must be an arm64 Mach-O')
+    tags = tuple(b'NAME' + struct.pack('<H', len(name) + 1) + name + b'\0'
+                 for name in BIAS_FUNCTIONS)
+    found = None
+    for match in re.finditer(b'MTLB', host):
+        start = match.start()
+        if start + 88 > len(host):
+            continue
+        size, functions, _, metadata = struct.unpack_from('<QQQQ', host, start + 16)
+        if not (88 <= functions and functions + 4 <= metadata <= size <= 1 << 20
+                and start + size <= len(host)):
+            continue
+        if struct.unpack_from('<I', host, start + functions)[0] != len(tags):
+            continue
+        entries = host[start + functions + 4:start + metadata]
+        if all(tag in entries for tag in tags):
+            if found is not None:
+                raise ValueError('v25 ambiguous embedded iOS bias metallib')
+            found = host[start:start + size]
+    if found is None:
+        raise ValueError('v25 checkpoint lacks the compiled iOS bias metallib')
+    return found
+
+
+def validate_bias_coverage(coverage, profile):
+    for field in ('bias_clamp_render_rows', 'device_render_rows', 'device_mesh_rows'):
+        if coverage.get(field) != profile[field]:
+            raise ValueError(f'v25 unexpected {field}')
+
 def counts(text):return dict(collections.Counter(l.split('\t',1)[0] for l in text.splitlines() if l and not l.startswith('#')))
 def read_seed(archive, prefix):
     # The profile pin identifies one deterministic upstream gzip stream.
@@ -47,8 +84,9 @@ def metadata_coverage(report,seed,archives):
     except ImportError:
         from oot2_fullwarm import validate_render_coverage, validate_mesh_coverage
     c=report['coverage'];validate_render_coverage(c);validate_mesh_coverage(c)
+    validate_bias_coverage(c, json.loads(Path(__file__).with_name('oot2_ipad_v25_manifest.json').read_text()))
     if (report['chain'],report['gpu'],report['platform'])!=(CHAIN,GPU,'ios'):raise ValueError('v25 metadata identity')
-    if (c['render_rows'],c['mesh_rows'],c.get('device_mesh_rows'))!=(seed['R'],seed['M'],38) or c['failed_tasks'] or c.get('stale_keys',0) or c['periods']!=len(archives) or set(report['archives'])!=set(archives) or c['pipeline_creation_used'] is not False or c['new_shaders_compiled'] is not False:raise ValueError('v25 metadata coverage')
+    if (c['render_rows'],c['mesh_rows'])!=(seed['R'],seed['M']) or c['failed_tasks'] or c.get('stale_keys',0) or c['periods']!=len(archives) or set(report['archives'])!=set(archives) or c['pipeline_creation_used'] is not False or c['new_shaders_compiled'] is not False:raise ValueError('v25 metadata coverage')
 def official_bundle(folder,seed):
     folder=Path(folder);archives=sorted(folder.glob(GPU+'-prewarm-*.mtl4a'))
     if not archives or not (folder/(GPU+'.mtl4a')).is_file():raise ValueError('v25 base/prewarm archives missing')
@@ -134,7 +172,15 @@ def build(root,slim,work):
             with z.open(pre+name) as a,p.open('wb') as b:shutil.copyfileobj(a,b,8<<20)
         seed_text,seed_hash=read_seed(z,pre);import plistlib
         exe=pre+plistlib.loads(z.read(pre+'Info.plist'))['CFBundleExecutable']
-        with z.open(exe) as f:hostsha=hashlib.file_digest(f,'sha256').hexdigest()
+        with z.open(exe) as f:
+            host = f.read(MAX_HOST_BYTES + 1)
+        if len(host) > MAX_HOST_BYTES:
+            raise ValueError('v25 checkpoint host exceeds bound')
+        hostsha = hashlib.sha256(host).hexdigest()
+        bias_library = embedded_bias_library(host)
+        del host
+        (inputs/'msl'/BIAS_METALLIB).write_bytes(bias_library)
+        print(f'v25 embedded iOS depth bias library recovered ({len(bias_library)} bytes).', flush=True)
     profile=json.loads(Path(__file__).with_name('oot2_ipad_v25_manifest.json').read_text())
     if seed_hash != profile['registered_profile']['pso_manifest.tsv.gz']:
         raise ValueError('v25 packed prewarm manifest identity')
@@ -155,7 +201,8 @@ def build(root,slim,work):
     import oot2_ipad_aot as aot,oot2_fullwarm as full
     aot.CHAIN=full.CHAIN=CHAIN
     full.build_exporter(root)
-    scripts=work/'descriptors';full.export(root,inputs,scripts)
+    scripts=work/'descriptors'
+    validate_bias_coverage(full.export(root,inputs,scripts), profile)
     bundle=work/'bundle'
     # These compilers write to separate work directories. Keep at most two
     # render/mesh groups and one base/compute worker active at a time.
@@ -165,7 +212,8 @@ def build(root,slim,work):
             seed_override=seed_path, jobs=1,
         )
         full.compile_lists(root, inputs/f'msl/b-{CHAIN}.img', scripts,
-                           work/'full-cache', bundle, link_archives=True, workers=2)
+                           work/'full-cache', bundle, link_archives=True, workers=2,
+                           embedded_libraries={BIAS_METALLIB: bias_library})
         install_indexes(scripts,bundle)
         base = base_job.result()
     for p in base.iterdir():shutil.copyfile(p,bundle/p.name)

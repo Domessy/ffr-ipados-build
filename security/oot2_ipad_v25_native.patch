@@ -1,8 +1,24 @@
 diff --git a/dm/gfx/nvn/nvn_mtl.m b/dm/gfx/nvn/nvn_mtl.m
-index 7f1a1fd..6e72e92 100644
+index cc1865a..7464c1d 100644
 --- a/dm/gfx/nvn/nvn_mtl.m
 +++ b/dm/gfx/nvn/nvn_mtl.m
-@@ -15650,7 +15650,12 @@ static void pso4_init(void) {
+@@ -18000,7 +18000,15 @@ static id<MTLFunction> bc_fs_fn(uint8_t mode) {
+     if (!init) {
+         init = 1;
+         NSError *e = nil;
++#ifdef OOT2_FULLWARM_TOOL
++        // The archive key must use the exact bytes embedded in the iOS host.
++        NSString *path = [@(getenv("DM_MSL_DIR")) stringByAppendingPathComponent:@"oot2-host-bias-clamp.metallib"];
++        id<MTLLibrary> lib = lib_from_file(path, &e);
++        NSString *digest = lib ? objc_getAssociatedObject(lib, &g_lib_tag) : nil;
++        if (digest) lib_tag(lib, [@"host_msl:bias_clamp:" stringByAppendingString:digest]);
++#else
+         id<MTLLibrary> lib = host_lib("bias_clamp", &e);
++#endif
+         if (lib) {
+             fns[1] = fn_load(lib, @"bc_fs_greater", &e);
+             fns[2] = fn_load(lib, @"bc_fs_less", &e);
+@@ -20111,7 +20119,12 @@ static void pso4_init(void) {
          if (freeze) guest_clock_freeze_for(4, 0);
      });
  }
@@ -16,7 +32,7 @@ index 7f1a1fd..6e72e92 100644
  // Compute pipelines from the archive bundled with the app: it holds one per compute shader of the shader map and of the prewarm list's C rows (pso_offline.py), made from <key>_b's
  // function alone. A compute pipeline depends on nothing else here: the MTLDevice builds it from the function (newComputePipelineStateWithFunction, no threadgroup size or other
  // option; the dispatch gives the threadgroup size), so the lookup names the function alone too, by the descriptor shader_load noted (fn4_note). One the bundle does not hold
-@@ -32713,3 +32718,7 @@ void mem_census(const char *why) { @autoreleasepool {
+@@ -40547,3 +40560,7 @@ void mem_census(const char *why) { @autoreleasepool {
  #include "nvn_capture.inc"   // DM_NVN_CAPTURE (one frame for dm/gfx/tests/nvn_replay)
  #include "nvn_ndve.inc"      // DM_NDVE_ENGINE (nn::ndve's movie network)
  #pragma clang attribute pop
@@ -26,10 +42,10 @@ index 7f1a1fd..6e72e92 100644
 +#endif
 diff --git a/dm/gfx/nvn/oot2_fullwarm_export.inc b/dm/gfx/nvn/oot2_fullwarm_export.inc
 new file mode 100644
-index 0000000..244f888
+index 0000000..d62efed
 --- /dev/null
 +++ b/dm/gfx/nvn/oot2_fullwarm_export.inc
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,230 @@
 +// Included only by the offline descriptor tool, after nvn_mtl.m. There is no
 +// compiler, pipeline-state creation, command submission or fake successful PSO.
 +// All descriptors come from the real warm_parse/pso_desc/mtk_desc4 paths.
@@ -39,7 +55,7 @@ index 0000000..244f888
 +static NSMutableData *full_keys;
 +static NSString *full_directory;
 +static unsigned full_period, full_rows, full_failed, full_rrows, full_mrows;
-+static unsigned full_emitted_r, full_emitted_m, full_device_r, full_device_m;
++static unsigned full_emitted_r, full_emitted_m, full_device_r, full_device_m, full_bias_r;
 +
 +static void full_reset(void) {
 +    full_keys = [NSMutableData data];
@@ -190,6 +206,10 @@ index 0000000..244f888
 +        int pull = !sk.merged && !sk.fz && pull_conversion(vs, &key);
 +        MTLRenderPipelineDescriptor *r = pull ? pso_desc_pull(&key, vs, fs) : nil;
 +        if (!r) r = pso_desc(&key, vs, fs, fsfn, sk.merged);
++        if (key.bias_clamp && (!r.fragmentFunction || !vs->bcfn)) {
++            fprintf(stderr, "Missing iOS depth bias library function\n");
++            ok = 0; continue;
++        }
 +        // pso_desc4 deliberately returns nil for rasterized depth-only rows:
 +        // Metal 4 requires a fragment, while the runtime uses MTLDevice here.
 +        // Keep those exact recorded rows in native device prewarm; never invent
@@ -199,6 +219,7 @@ index 0000000..244f888
 +        }
 +        int unspecialized = r.rasterizationEnabled && ![r.label isEqualToString:PSO_WHOLE];
 +        if (!full_add_render(pso_desc4(r, unspecialized, pso_off(&key, fs, sk.merged)))) ok = 0;
++        else if (key.bias_clamp) full_bias_r++;
 +        if (full_render.count + full_mesh.count >= 256) full_flush();
 +    }
 +    return ok;
@@ -247,19 +268,19 @@ index 0000000..244f888
 +    NSDictionary *coverage = @{@"chain": @(DMSH_CHAIN), @"render_rows": @(full_rrows), @"mesh_rows": @(full_mrows),
 +        @"rows": @(full_rows), @"failed_tasks": @(full_failed), @"periods": @(full_period), @"stale_keys": @(g_warm_skip_stale),
 +        @"emitted_render": @(full_emitted_r), @"device_render_rows": @(full_device_r),
-+        @"device_render_reason": @"metal4_requires_fragment", @"emitted_mesh": @(full_emitted_m),
++        @"bias_clamp_render_rows": @(full_bias_r), @"device_render_reason": @"metal4_requires_fragment", @"emitted_mesh": @(full_emitted_m),
 +        @"device_mesh_rows": @(full_device_m), @"device_mesh_reason": @"native_fallback_fragment",
 +        @"pipeline_creation_used": @NO, @"new_shaders_compiled": @NO};
 +    NSData *report = [NSJSONSerialization dataWithJSONObject:coverage options:NSJSONWritingSortedKeys error:nil];
 +    [report writeToFile:[directory stringByAppendingPathComponent:@"coverage.json"] atomically:YES];
-+    printf("Full prewarm descriptors: R=%u M=%u device-depth=%u device-mesh=%u failed=%u periods=%u\n", full_rrows, full_mrows, full_device_r, full_device_m, full_failed, full_period);
++    printf("Full prewarm descriptors: R=%u M=%u bias-clamp=%u device-depth=%u device-mesh=%u failed=%u periods=%u\n", full_rrows, full_mrows, full_bias_r, full_device_r, full_device_m, full_failed, full_period);
 +    return full_failed || !full_rrows || !full_mrows || full_emitted_r + full_device_r != full_rrows || full_emitted_m + full_device_m != full_mrows;
 +}
 diff --git a/dm/gfx/tests/Makefile b/dm/gfx/tests/Makefile
-index 7943783..360dd59 100644
+index a9d1de7..f39485d 100644
 --- a/dm/gfx/tests/Makefile
 +++ b/dm/gfx/tests/Makefile
-@@ -1387,3 +1387,7 @@ yaz0-asan: t_yaz0_asan
+@@ -1452,3 +1452,7 @@ yaz0-asan: t_yaz0_asan
  .PHONY: clean
  clean:
  	rm -rf build

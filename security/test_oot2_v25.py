@@ -22,6 +22,40 @@ class V25Tests(unittest.TestCase):
             for n,b in files.items():z.writestr(pre+'pso/'+n,b)
             z.writestr(pre+'pso/oot2-v25.json',json.dumps(report))
         return p
+    def test_embedded_bias_library_requires_all_three_named_functions_and_exact_bytes(self):
+        names = b''.join(b'NAME' + struct.pack('<H', len(name) + 1) + name + b'\0'
+                         for name in o.BIAS_FUNCTIONS)
+        entries = struct.pack('<I', len(o.BIAS_FUNCTIONS)) + names
+        start = 88
+        metadata = start + len(entries)
+        library = bytearray(b'MTLB' + bytes(metadata + 8 - 4))
+        struct.pack_into('<QQQQ', library, 16, len(library), start, len(entries), metadata)
+        library[start:metadata] = entries
+        host = bytes.fromhex('cffaedfe0c000001') + b'MTLBnoise'
+        self.assertEqual(o.embedded_bias_library(host + library + b'trailer'), library)
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            o.embedded_bias_library(host + library + library)
+        with self.assertRaisesRegex(ValueError, 'lacks'):
+            o.embedded_bias_library(host + library[:-1])
+        with self.assertRaisesRegex(ValueError, 'lacks'):
+            o.embedded_bias_library(host + library.replace(b'bc_fs_less', b'bc_fs_wrong'))
+
+    def test_embedded_unspecialized_library_reaches_compiler_byte_for_byte(self):
+        from security.oot2_fullwarm import materialize
+        embedded = b'unchanged native iOS library'
+        configuration = {
+            'libraries': [{'label': 'l0', 'path': o.BIAS_METALLIB}],
+            'function_descriptors': {'library_function_descriptors': [
+                {'name': 'bc_fs_greater', 'library': 'lib:l0', 'label': 'f0'},
+            ]},
+        }
+        backend = SimpleNamespace(romfs=SimpleNamespace(Path=Path),
+                                  shader_lib=SimpleNamespace(view=lambda image: image))
+        with tempfile.TemporaryDirectory() as d:
+            output = materialize(configuration, Path(d), Path(d)/'materialized', backend,
+                                 embedded_libraries={o.BIAS_METALLIB: embedded})
+            self.assertEqual(Path(output['libraries'][0]['path']).read_bytes(), embedded)
+
     def test_seed_expansion_accepts_the_bound_and_rejects_an_extra_byte(self):
         for size in (32, 33):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as d:
@@ -87,20 +121,20 @@ class V25Tests(unittest.TestCase):
             o.install_indexes(src,out);self.assertEqual(archive.with_suffix('.keys').read_bytes(),raw)
     def test_metadata_coverage_cannot_silently_omit_or_misclassify_rows(self):
         seed={'R':68666,'M':1959}
-        coverage={'render_rows':68666,'emitted_render':67820,'device_render_rows':846,'device_render_reason':'metal4_requires_fragment','mesh_rows':1959,'emitted_mesh':1921,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+        coverage={'render_rows':68666,'emitted_render':67899,'bias_clamp_render_rows':6518,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1959,'emitted_mesh':1921,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
         report={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{'a':{}}}
         o.metadata_coverage(report,seed,['a'])
-        for key,value in [('render_rows',7137),('emitted_mesh',163),('failed_tasks',1),('pipeline_creation_used',True),('stale_keys',1)]:
+        for key,value in [('render_rows',7137),('bias_clamp_render_rows',6517),('emitted_mesh',163),('failed_tasks',1),('pipeline_creation_used',True),('stale_keys',1)]:
             with self.subTest(key=key):
                 changed=dict(coverage);changed[key]=value
                 with self.assertRaises(ValueError):o.metadata_coverage(dict(report,coverage=changed),seed,['a'])
     def test_metadata_final_receipt_checks_all_indexed_rows(self):
-        for count in (69741,69740):
+        for count in (69820,69819):
             with tempfile.TemporaryDirectory() as d:
                 root=Path(d);source=self.fixture(root);target=root/'metadata.ipa';pre='Payload/Game.app/pso/'
                 with zipfile.ZipFile(source) as z:files={i.filename:z.read(i) for i in z.infolist()}
                 report=json.loads(files[pre+'oot2-v25.json']);archive=o.GPU+'-prewarm-00.mtl4a'
-                coverage={'render_rows':68666,'emitted_render':67820,'device_render_rows':846,'device_render_reason':'metal4_requires_fragment','mesh_rows':1959,'emitted_mesh':1921,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+                coverage={'render_rows':68666,'emitted_render':67899,'bias_clamp_render_rows':6518,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1959,'emitted_mesh':1921,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
                 metadata={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{archive:report['resources'][archive]}}
                 files[pre+'fullwarm.json']=json.dumps(metadata).encode()
                 files[pre+archive[:-6]+'.keys']=b'DMPSOIX2'+struct.pack('<II',1,count)+struct.pack('<Q',123)*count
@@ -109,7 +143,7 @@ class V25Tests(unittest.TestCase):
                 files[pre+'oot2-v25.json']=json.dumps(report).encode()
                 with zipfile.ZipFile(target,'w') as z:
                     for n,b in files.items():z.writestr(n,b)
-                if count==69741:self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
+                if count==69820:self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
                 else:
                     with self.assertRaisesRegex(ValueError,'index coverage'):o.validate_delivery(target)
     def test_wrong_resource_hash_is_rejected(self):
