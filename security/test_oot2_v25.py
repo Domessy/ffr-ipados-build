@@ -208,8 +208,11 @@ class V25Tests(unittest.TestCase):
     def test_metal_archive_checkpoint_gateway_round_trip(self):
         import shutil
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);out=root/'out';out.mkdir()
-            source=root/'metal.zip'
+            # macOS temp paths can pass through /var, a symlink to /private/var.
+            root = Path(d).resolve()
+            out = root/'out'
+            out.mkdir()
+            source = root/'metal.zip'
             checkpoint_sha='c'*64
             (out/'v25-checkpoint.json').write_text(json.dumps({'sha256':checkpoint_sha}))
             archive = b'Metal payload'
