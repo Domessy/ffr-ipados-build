@@ -112,19 +112,40 @@ def compiler_command(root, inputs, cache, *, jobs=2):
     return command
 
 
-def check_bundle(folder):
+def base_archive_names(names, gpu):
+    """Match the single-file or complete numbered layout read by nxnative."""
+    single = gpu + '.mtl4a'
+    prefix = gpu + '-part-'
+    parts = {name for name in names if name.startswith(prefix) and name.endswith('.mtl4a')}
+    if not parts:
+        if single not in names:
+            raise ValueError('AOT archive missing')
+        return [single]
+    if single in names or not 2 <= len(parts) <= 999:
+        raise ValueError('AOT archive part count')
+    total = len(parts)
+    expected = [f'{prefix}{index:02d}-of-{total:02d}.mtl4a' for index in range(1, total + 1)]
+    if parts != set(expected):
+        raise ValueError('AOT archive parts incomplete or misnumbered')
+    return expected
+
+
+def check_bundle(folder, *, multipart=False):
     folder = Path(folder)
-    archive = folder / (GPU + '.mtl4a')
-    if archive.is_symlink() or not archive.is_file() or archive.stat().st_size < 32: raise ValueError('AOT archive missing')
+    names = base_archive_names({p.name for p in folder.iterdir()}, GPU) if multipart else [GPU + '.mtl4a']
+    for name in names:
+        archive = folder / name
+        if archive.is_symlink() or not archive.is_file() or archive.stat().st_size < 32:
+            raise ValueError('AOT archive missing')
     meta = (folder / 'archive.tsv').read_text()
     if not re.search(r'^platform\tios\t27\.0$', meta, re.M): raise ValueError('AOT platform')
     if not re.search(r'^arch\t' + GPU + '$', meta, re.M): raise ValueError('AOT GPU')
     if CHAIN not in (folder / 'prebuilt.tsv').read_text(): raise ValueError('AOT chain')
     if not re.search(r'^bases\t[1-9][0-9]*$', meta, re.M): raise ValueError('AOT contains no render base')
-    return archive
+    return folder / names[0]
 
 
-def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, seed_override=None, jobs=2):
+def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, seed_override=None, jobs=2, multipart=False):
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     inputs = extract_inputs(slim, work / 'inputs', mesh_pairs=mesh_pairs, gzip_manifest=gzip_manifest)
     if seed_override is not None:
@@ -141,7 +162,7 @@ def compile_archive(root, slim, work, *, mesh_pairs=False, gzip_manifest=False, 
                 count = sum(1 for p in (cache / 'work').glob('batches.*/*/key.*'))
                 print(f'AOT iOS: elapsed={int(time.monotonic()-started)}s; cached_batches={count}; log_bytes={log.stat().st_size}', flush=True)
     if rc: raise RuntimeError('AOT compiler failed; diagnostic remains private')
-    check_bundle(cache / 'bundle')
+    check_bundle(cache / 'bundle', multipart=multipart)
     if mesh_pairs and not re.search(r'^mesh_bases\t[1-9][0-9]*$', (cache / 'bundle/archive.tsv').read_text(), re.M):
         raise ValueError('AOT contains no mesh bases')
     return cache / 'bundle'

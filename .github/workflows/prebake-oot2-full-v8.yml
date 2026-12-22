@@ -813,6 +813,7 @@ jobs:
         git -C "$SRC" checkout -q --detach FETCH_HEAD
         python3 security/oot2_prepare_ipad_v25.py "$SRC"
         # The checkpoint is published only after the full Apple gate passes in build or resume.
+        "$RUNNER_TEMP/oot2-venv/bin/python" -m unittest -q security.test_oot2_v25
         "$RUNNER_TEMP/oot2-venv/bin/python" "$SRC/dm/gfx/tools/tool_lock.py" --check-tools
     - name: Installer Tailscale en ligne de commande (sans action DNS)
       run: |
@@ -900,6 +901,8 @@ jobs:
         ssh -o ConnectTimeout=20 ffr-cachyos oot2-local-bundle-v25-ready
         echo 'Exact compiled v25 app restored; no NUP, shader translation or game executable compilation.'
     - name: Compile official expanded iPad archives and strictly validate output
+      env:
+        OOT2_V25_KEEP_METAL: "1"
       run: |
         set -euo pipefail
         "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v25_official.py "$RUNNER_TEMP/nxnative" "$RUNNER_TEMP/ZeldaOcarinaOfTime.ipa" "$RUNNER_TEMP/v25-archives"

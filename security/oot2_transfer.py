@@ -23,6 +23,8 @@ DESTINATIONS.update({'fullwarm-kit': ('oot2-fullwarm', 'hostkit.tar.zst'), 'full
 GiB = 1024 ** 3
 MAX_SIZE = 80 * GiB
 REPORT_EVERY = 10.0
+ROUTES['v25-metal-archives'] = 'oot2-read-metal-archives-v25'
+DESTINATIONS['v25-metal-archives'] = ('oot2-v25', 'v25-metal-archives.zip')
 
 
 def status(role, received, expected, started, previous_at, previous_bytes, now):

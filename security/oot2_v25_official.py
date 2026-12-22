@@ -5,13 +5,13 @@ import collections,copy,gzip,hashlib,io,json,os,re,shutil,struct,subprocess,sys,
 from pathlib import Path
 try:
     from .oot2_prepare_ipad_v25 import PIN,CHAIN,TITLE,recipe
-    from .oot2_ipad_aot import inspect_ipa,digest
+    from .oot2_ipad_aot import base_archive_names,inspect_ipa,digest
     from .oot2_v25_profile import validate_shader_map
     from .oot2_v25_seed import build_parser, select_seed
     from .oot2_local_bundle import validate_zip_headers,extra_fields
 except ImportError:
     from oot2_prepare_ipad_v25 import PIN,CHAIN,TITLE,recipe
-    from oot2_ipad_aot import inspect_ipa,digest
+    from oot2_ipad_aot import base_archive_names,inspect_ipa,digest
     from oot2_v25_profile import validate_shader_map
     from oot2_v25_seed import build_parser, select_seed
     from oot2_local_bundle import validate_zip_headers,extra_fields
@@ -87,11 +87,30 @@ def metadata_coverage(report,seed,archives):
     validate_bias_coverage(c, json.loads(Path(__file__).with_name('oot2_ipad_v25_manifest.json').read_text()))
     if (report['chain'],report['gpu'],report['platform'])!=(CHAIN,GPU,'ios'):raise ValueError('v25 metadata identity')
     if (c['render_rows'],c['mesh_rows'])!=(seed['R'],seed['M']) or c['failed_tasks'] or c.get('stale_keys',0) or c['periods']!=len(archives) or set(report['archives'])!=set(archives) or c['pipeline_creation_used'] is not False or c['new_shaders_compiled'] is not False:raise ValueError('v25 metadata coverage')
-def official_bundle(folder,seed):
+def validate_base_indexes(names, read_index, archive_size, *, required):
+    base = base_archive_names(names, GPU)
+    for name in base:
+        key = name[:-6]+'.keys'
+        if len(base) == 1 and not required and key not in names:
+            continue
+        if key not in names or archive_size(name) < 32:
+            raise ValueError('v25 base archive or index missing')
+        raw = read_index(key)
+        if len(raw) < 16 or raw[:8] != b'DMPSOIX3':
+            raise ValueError('v25 base index version')
+        complete, count = struct.unpack_from('<II', raw, 8)
+        if complete != 1 or not count or len(raw) != 16+8*count:
+            raise ValueError('v25 incomplete base index')
+    return base
+
+
+def official_bundle(folder,seed,*, restored=False):
     folder=Path(folder);archives=sorted(folder.glob(GPU+'-prewarm-*.mtl4a'))
-    if not archives or not (folder/(GPU+'.mtl4a')).is_file():raise ValueError('v25 base/prewarm archives missing')
+    if not archives:raise ValueError('v25 prewarm archives missing')
     s=stamp((folder/'prewarm.tsv').read_text())
     metadata=(folder/'fullwarm.json').is_file()
+    validate_base_indexes({p.name for p in folder.iterdir()}, lambda n: (folder/n).read_bytes(),
+                          lambda n: (folder/n).stat().st_size, required=metadata)
     if metadata:metadata_coverage(json.loads((folder/'fullwarm.json').read_text()),seed,[p.name for p in archives])
     if s.get('chain')!=CHAIN or int(s.get('files',0))!=len(archives) or int(s.get('lines',0))!=seed['R']+seed['M']:raise ValueError('v25 prewarm stamp coverage')
     if CHAIN not in (folder/'prebuilt.tsv').read_text():raise ValueError('v25 base stamp')
@@ -109,6 +128,7 @@ def official_bundle(folder,seed):
         if indexed!=c['emitted_render']+c['emitted_mesh']:raise ValueError('v25 index coverage')
     files={}
     for p in folder.iterdir():
+        if restored and p.name == ARCHIVE_RECEIPT: continue
         if p.is_symlink() or not p.is_file() or not re.fullmatch(r'[A-Za-z0-9_.-]{1,180}',p.name):raise ValueError('v25 archive resource')
         files[p.name]={'bytes':p.stat().st_size,'sha256':digest(p)}
     return files,len(archives)
@@ -146,8 +166,10 @@ def validate_delivery(path):
         s=stamp(z.read(pre+'pso/prewarm.tsv').decode())
         archives=[n for n in keys if re.fullmatch(GPU+r'-prewarm-[0-9]{2,5}\.mtl4a',n)]
         if not archives or s.get('chain')!=CHAIN or int(s.get('lines',0))!=seed['R']+seed['M'] or int(s.get('files',0))!=len(archives) or len(archives)!=r['prewarm_files']:raise ValueError('v25 prewarm coverage')
-        if GPU+'.mtl4a' not in keys or CHAIN not in z.read(pre+'pso/prebuilt.tsv').decode():raise ValueError('v25 base coverage')
+        if CHAIN not in z.read(pre+'pso/prebuilt.tsv').decode():raise ValueError('v25 base coverage')
         metadata='fullwarm.json' in keys
+        validate_base_indexes(keys, lambda n: z.read(pre+'pso/'+n),
+                              lambda n: z.getinfo(pre+'pso/'+n).file_size, required=metadata)
         if metadata:
             mr=json.loads(z.read(pre+'pso/fullwarm.json'));metadata_coverage(mr,seed,archives)
             for name,meta in mr['archives'].items():
@@ -162,6 +184,92 @@ def validate_delivery(path):
         if metadata and indexed!=mr['coverage']['emitted_render']+mr['coverage']['emitted_mesh']:raise ValueError('v25 index coverage')
         if not metadata and not re.search(r', 0 pipelines left out',stamp(z.read(pre+'pso/archive.tsv').decode()).get('prewarm','')):raise ValueError('v25 omissions')
         return r
+
+ARCHIVE_CHECKPOINT = 'v25-metal-archives.zip'
+ARCHIVE_LIMIT = 24 << 30
+ARCHIVE_RECEIPT = 'oot2-v25.json'
+ARCHIVE_SSH = ('ssh', '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=30',
+               '-o', 'ServerAliveCountMax=6', 'ffr-cachyos')
+
+
+def archive_checkpoint_files(z):
+    import stat
+
+    entries = z.infolist()
+    if not 1 <= len(entries) <= 1024:
+        raise ValueError('v25 archive checkpoint file count')
+    names = {p.filename for p in entries}
+    if len(names) != len(entries) or ARCHIVE_RECEIPT not in names:
+        raise ValueError('v25 archive checkpoint file set')
+    for item in entries:
+        if (not re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]{0,179}', item.filename)
+                or item.flag_bits & 1 or stat.S_ISLNK(item.external_attr >> 16)
+                or item.compress_type != zipfile.ZIP_STORED):
+            raise ValueError('v25 archive checkpoint member')
+    if z.getinfo(ARCHIVE_RECEIPT).file_size > 1 << 20:
+        raise ValueError('v25 archive checkpoint receipt size')
+    report = json.loads(z.read(ARCHIVE_RECEIPT))
+    expected = report['resources']
+    if (report['chain'], report['source'], report['recipe_sha256'], report['gpu'], report['platform']) != (
+        CHAIN, PIN, recipe(), GPU, 'ios',
+    ) or not re.fullmatch(r'[0-9a-f]{64}', report['checkpoint_sha256']):
+        raise ValueError('v25 archive checkpoint identity')
+    if set(expected) | {ARCHIVE_RECEIPT} != names or ARCHIVE_RECEIPT in expected:
+        raise ValueError('v25 archive checkpoint resource set')
+    for name, info in expected.items():
+        if z.getinfo(name).file_size != info['bytes'] or not re.fullmatch(r'[0-9a-f]{64}', info['sha256']):
+            raise ValueError('v25 archive checkpoint member size or digest')
+    return report
+
+
+def publish_archive_checkpoint(bundle, archive):
+    with zipfile.ZipFile(archive, 'x', allowZip64=True) as z:
+        for path in sorted(bundle.iterdir()):
+            z.write(path, path.name)
+    if archive.stat().st_size > ARCHIVE_LIMIT:
+        raise ValueError('v25 archive checkpoint too large')
+    with archive.open('rb') as f:
+        subprocess.run([*ARCHIVE_SSH, 'oot2-write-metal-archives-v25'], stdin=f, check=True)
+    archive.unlink()
+    print('V25 verified Metal archives saved on CachyOS.', flush=True)
+
+
+def restore_archive_checkpoint(work, bundle, receipt):
+    info = subprocess.check_output([*ARCHIVE_SSH, 'oot2-metal-archives-v25-info'], text=True).split()
+    if info == ['OOT2_V25_METAL_ARCHIVES_EMPTY']:
+        return False
+    if len(info) != 4 or info[0] != 'OOT2_V25_METAL_ARCHIVES_V1':
+        raise ValueError('v25 archive checkpoint advertisement')
+    _, length, digest_sha, input_sha = info
+    if input_sha != receipt['checkpoint_sha256']:
+        return False
+    if (not length.isdecimal() or not 0 < int(length) <= ARCHIVE_LIMIT
+            or not re.fullmatch(r'[0-9a-f]{64}', digest_sha)):
+        raise ValueError('v25 archive checkpoint advertisement bounds')
+    try:
+        from .oot2_transfer import transfer
+    except ImportError:
+        from oot2_transfer import transfer
+
+    archive = work.parent/'oot2-v25'/ARCHIVE_CHECKPOINT
+    transfer('v25-metal-archives', int(length), archive)
+    if digest(archive) != digest_sha:
+        raise ValueError('v25 archive checkpoint ZIP digest')
+    with zipfile.ZipFile(archive) as z:
+        report = archive_checkpoint_files(z)
+        if any(report.get(k) != v for k, v in receipt.items()):
+            raise ValueError('v25 archive checkpoint provenance')
+        bundle.mkdir()
+        for item in z.infolist():
+            with z.open(item) as source, (bundle/item.filename).open('xb') as destination:
+                shutil.copyfileobj(source, destination, 8 << 20)
+    resources, count = official_bundle(bundle, report['seed_counts'], restored=True)
+    if resources != report['resources'] or count != report['prewarm_files']:
+        raise ValueError('v25 archive checkpoint content')
+    archive.unlink()
+    print('V25 verified Metal archives restored from CachyOS.', flush=True)
+    return True
+
 
 def build(root,slim,work):
     root,slim,work=map(lambda p:Path(p).resolve(),(root,slim,work));work.mkdir(exist_ok=False)
@@ -196,32 +304,42 @@ def build(root,slim,work):
     seed_path = inputs/'dm/pso_manifest.tsv.gz'
     seed_path.write_bytes(gzip.compress(selected.encode(), mtime=0))
     selected_sha256 = digest(seed_path)
-    # The runtime stays upstream. Only this separate executable exports descriptors
-    # without GPU pipeline creation; metal-tt compiles genuine iOS libraries.
-    import oot2_ipad_aot as aot,oot2_fullwarm as full
-    aot.CHAIN=full.CHAIN=CHAIN
-    full.build_exporter(root)
-    scripts=work/'descriptors'
-    validate_bias_coverage(full.export(root,inputs,scripts), profile)
-    bundle=work/'bundle'
-    # These compilers write to separate work directories. Keep at most two
-    # render/mesh groups and one base/compute worker active at a time.
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        base_job = pool.submit(
-            aot.compile_archive, root, slim, work/'base', gzip_manifest=True,
-            seed_override=seed_path, jobs=1,
-        )
-        full.compile_lists(root, inputs/f'msl/b-{CHAIN}.img', scripts,
-                           work/'full-cache', bundle, link_archives=True, workers=2,
-                           embedded_libraries={BIAS_METALLIB: bias_library})
-        install_indexes(scripts,bundle)
-        base = base_job.result()
-    for p in base.iterdir():shutil.copyfile(p,bundle/p.name)
-    with (bundle/'prewarm.tsv').open('a') as f:f.write(f"lines\t{seed['R']+seed['M']}\n")
-    (work/'official.log').write_text('Metadata-only native export and real iOS metal-tt compilation completed.\n')
-    resources,n=official_bundle(bundle,seed)
-    report={'chain':CHAIN,'source':PIN,'recipe_sha256':recipe(),'platform':'ios','gpu':GPU,'host_sha256':hostsha,'seed_counts':seed,'seed_sha256':selected_sha256,'prewarm_files':n,'resources':resources}
-    (bundle/'oot2-v25.json').write_text(json.dumps(report,indent=2)+'\n')
+    bundle = work/'bundle'
+    remote = os.environ.get('OOT2_V25_KEEP_METAL') == '1'
+    receipt = {'chain':CHAIN,'source':PIN,'recipe_sha256':recipe(),'platform':'ios','gpu':GPU,
+               'host_sha256':hostsha,'seed_counts':seed,'seed_sha256':selected_sha256,
+               'checkpoint_sha256':digest(slim)}
+    if not (remote and restore_archive_checkpoint(work, bundle, receipt)):
+        # The runtime stays upstream. Only this separate executable exports descriptors
+        # without GPU pipeline creation; metal-tt compiles genuine iOS libraries.
+        import oot2_ipad_aot as aot,oot2_fullwarm as full
+        aot.CHAIN=full.CHAIN=CHAIN
+        full.build_exporter(root)
+        scripts=work/'descriptors'
+        validate_bias_coverage(full.export(root,inputs,scripts), profile)
+        # These compilers write to separate work directories. Keep at most two
+        # render/mesh groups and one base/compute worker active at a time.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            base_job = pool.submit(
+                aot.compile_archive, root, slim, work/'base', gzip_manifest=True,
+                seed_override=seed_path, jobs=1, multipart=True,
+            )
+            full.compile_lists(root, inputs/f'msl/b-{CHAIN}.img', scripts,
+                               work/'full-cache', bundle, link_archives=True, workers=2,
+                               embedded_libraries={BIAS_METALLIB: bias_library})
+            install_indexes(scripts,bundle)
+            base = base_job.result()
+        for p in base.iterdir():shutil.copyfile(p,bundle/p.name)
+        with (bundle/'prewarm.tsv').open('a') as f:f.write(f"lines\t{seed['R']+seed['M']}\n")
+        (work/'official.log').write_text('Metadata-only native export and real iOS metal-tt compilation completed.\n')
+        resources,n=official_bundle(bundle,seed)
+        report = dict(receipt, prewarm_files=n, resources=resources)
+        (bundle/ARCHIVE_RECEIPT).write_text(json.dumps(report,indent=2)+'\n')
+        if remote:
+            try:
+                publish_archive_checkpoint(bundle, work/ARCHIVE_CHECKPOINT)
+            except (OSError, subprocess.CalledProcessError):
+                print('V25 archive checkpoint unavailable; proceeding to IPA delivery.', flush=True)
     output=work/'fullwarm.ipa'
     required=slim.stat().st_size+sum(p.stat().st_size for p in bundle.iterdir())+(1<<30)
     if shutil.disk_usage(work).free<required:raise ValueError('v25 final packing disk budget')

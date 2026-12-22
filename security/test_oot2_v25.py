@@ -128,24 +128,111 @@ class V25Tests(unittest.TestCase):
             with self.subTest(key=key):
                 changed=dict(coverage);changed[key]=value
                 with self.assertRaises(ValueError):o.metadata_coverage(dict(report,coverage=changed),seed,['a'])
-    def test_metadata_final_receipt_checks_all_indexed_rows(self):
-        for count in (69820,69819):
-            with tempfile.TemporaryDirectory() as d:
+    def test_metadata_final_receipt_checks_multipart_base_and_all_indexed_rows(self):
+        for fault in ('', 'render index', 'missing part', 'missing key', 'wrong key version'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as d:
                 root=Path(d);source=self.fixture(root);target=root/'metadata.ipa';pre='Payload/Game.app/pso/'
                 with zipfile.ZipFile(source) as z:files={i.filename:z.read(i) for i in z.infolist()}
                 report=json.loads(files[pre+'oot2-v25.json']);archive=o.GPU+'-prewarm-00.mtl4a'
                 coverage={'render_rows':68666,'emitted_render':67899,'bias_clamp_render_rows':6518,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1959,'emitted_mesh':1921,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
                 metadata={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{archive:report['resources'][archive]}}
                 files[pre+'fullwarm.json']=json.dumps(metadata).encode()
+                count = 69819 if fault == 'render index' else 69820
                 files[pre+archive[:-6]+'.keys']=b'DMPSOIX2'+struct.pack('<II',1,count)+struct.pack('<Q',123)*count
-                for n,b in files.items():
-                    if n.startswith(pre) and n!=pre+'oot2-v25.json':report['resources'][n[len(pre):]]={'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+                del files[pre+o.GPU+'.mtl4a']
+                for index in (1, 2):
+                    name = pre+f'{o.GPU}-part-{index:02d}-of-02'
+                    if index != 2 or fault != 'missing part':
+                        files[name+'.mtl4a'] = b'base archive ' * 3
+                    if index != 2 or fault != 'missing key':
+                        magic = b'DMPSOIX2' if index == 2 and fault == 'wrong key version' else b'DMPSOIX3'
+                        files[name+'.keys'] = magic + struct.pack('<IIQ', 1, 1, index)
+                report['resources'] = {
+                    n[len(pre):]: {'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}
+                    for n, payload in files.items() if n.startswith(pre) and n != pre+'oot2-v25.json'
+                }
                 files[pre+'oot2-v25.json']=json.dumps(report).encode()
                 with zipfile.ZipFile(target,'w') as z:
-                    for n,b in files.items():z.writestr(n,b)
-                if count==69820:self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
+                    for n,payload in files.items():z.writestr(n,payload)
+                if not fault:
+                    self.assertEqual(o.validate_delivery(target)['prewarm_files'],1)
+                    self.check_archive_restore(root, report, pre, files)
                 else:
-                    with self.assertRaisesRegex(ValueError,'index coverage'):o.validate_delivery(target)
+                    with self.assertRaisesRegex(ValueError, 'base|part|index coverage'):
+                        o.validate_delivery(target)
+
+    def check_archive_restore(self, root, report, pre, files):
+        import shutil
+        from security import oot2_transfer
+
+        work = root/'v25-archives'
+        work.mkdir()
+        (root/'oot2-v25').mkdir()
+        checkpoint = root/'remote.zip'
+        report = dict(report, checkpoint_sha256='a'*64)
+        with zipfile.ZipFile(checkpoint, 'w') as z:
+            for name in report['resources']:
+                z.writestr(name,files[pre+name])
+            z.writestr(o.ARCHIVE_RECEIPT,json.dumps(report))
+        checksum = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+        status = f"OOT2_V25_METAL_ARCHIVES_V1 {checkpoint.stat().st_size} {checksum} {report['checkpoint_sha256']}"
+        expected = {key: report[key] for key in ('chain','checkpoint_sha256','host_sha256','seed_sha256')}
+        def transfer(role, count, destination):
+            self.assertEqual((role, count), ('v25-metal-archives', checkpoint.stat().st_size))
+            shutil.copyfile(checkpoint, destination)
+        bundle = work/'bundle'
+        with patch.object(o.subprocess, 'check_output', return_value=status), patch.object(oot2_transfer,'transfer',side_effect=transfer) as copy:
+            self.assertFalse(o.restore_archive_checkpoint(work, bundle, dict(expected, checkpoint_sha256='b'*64)))
+            copy.assert_not_called()
+            self.assertTrue(o.restore_archive_checkpoint(work, bundle, expected))
+        self.assertEqual(json.loads((bundle/o.ARCHIVE_RECEIPT).read_text()), report)
+        self.assertFalse((root/'oot2-v25'/o.ARCHIVE_CHECKPOINT).exists())
+
+    def test_base_compiler_accepts_complete_numbered_archives_only_when_requested(self):
+        from security.oot2_ipad_aot import check_bundle
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            part = folder/f'{o.GPU}-part-01-of-02.mtl4a'
+            part.write_bytes(b'a'*32)
+            (folder/f'{o.GPU}-part-02-of-02.mtl4a').write_bytes(b'b'*32)
+            (folder/'archive.tsv').write_text(f'platform\tios\t27.0\narch\t{o.GPU}\nbases\t34435\n')
+            (folder/'prebuilt.tsv').write_text(CHAIN)
+            with patch('security.oot2_ipad_aot.CHAIN', CHAIN):
+                self.assertEqual(check_bundle(folder, multipart=True), part)
+                with self.assertRaises(ValueError):
+                    check_bundle(folder)
+                (folder/(o.GPU+'.mtl4a')).write_bytes(b'c'*32)
+                with self.assertRaisesRegex(ValueError, 'part count'):
+                    check_bundle(folder, multipart=True)
+
+    def test_metal_archive_checkpoint_gateway_round_trip(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);out=root/'out';out.mkdir()
+            source=root/'metal.zip'
+            checkpoint_sha='c'*64
+            (out/'v25-checkpoint.json').write_text(json.dumps({'sha256':checkpoint_sha}))
+            archive = b'Metal payload'
+            metadata = {'chain':CHAIN, 'source':PIN, 'recipe_sha256':recipe(),
+                        'gpu':o.GPU, 'platform':'ios', 'checkpoint_sha256':checkpoint_sha,
+                        'resources':{'example.mtl4a':{'bytes':len(archive),'sha256':hashlib.sha256(archive).hexdigest()}}}
+            with zipfile.ZipFile(source, 'w') as z:
+                z.writestr(o.ARCHIVE_RECEIPT,json.dumps(metadata))
+                z.writestr('example.mtl4a',archive)
+            parent=SimpleNamespace(OUTPUT=out,receive_file=lambda name,limit:shutil.copyfile(source,out/name),
+                                   send_file=lambda path:self.assertEqual(path.read_bytes(),source.read_bytes()))
+            with patch.object(gate,'ROOT',root),patch.object(gate,'OUTPUT',out):
+                self.assertEqual(gate.dispatch('oot2-metal-archives-v25-info',parent),0)
+                self.assertEqual(gate.dispatch('oot2-write-metal-archives-v25',parent),0)
+                self.assertEqual(gate.dispatch('oot2-read-metal-archives-v25',parent),0)
+                self.assertEqual(gate.dispatch('oot2-metal-archives-v25-info',parent),0)
+                with zipfile.ZipFile(source,'a') as z:
+                    z.writestr('../outside',b'invalid')
+                with self.assertRaisesRegex(ValueError, 'checkpoint member'):
+                    gate.dispatch('oot2-write-metal-archives-v25',parent)
+            with zipfile.ZipFile(out/o.ARCHIVE_CHECKPOINT) as z:
+                self.assertEqual(o.archive_checkpoint_files(z),metadata)
+
     def test_wrong_resource_hash_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             source=self.fixture(Path(d));target=Path(d)/'corrupt.ipa'

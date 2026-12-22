@@ -18,6 +18,7 @@ CHECKPOINT_SAVED = 'OOT2_V25_CHECKPOINT_SAVED'
 CHECKPOINT_INFO = 'OOT2_V25_CHECKPOINT_V1'
 LOCAL_READY = 'OOT2_LOCAL_BUNDLE_READY_V25'
 ROUTES={'oot2-write-slim-v25','oot2-write-host-kit-v25','oot2-local-bundle-v25-ready','oot2-write-log-v25','oot2-write-checkpoint-v25','oot2-write-archive-log-v25','oot2-checkpoint-v25-info','oot2-read-checkpoint-v25'}
+ROUTES |= {'oot2-write-metal-archives-v25', 'oot2-read-metal-archives-v25', 'oot2-metal-archives-v25-info'}
 ROUTES |= {'oot2-write-cache-v25', 'oot2-cache-v25-info', 'oot2-read-cache-v25'}
 
 def cache_snapshot(root):
@@ -108,6 +109,36 @@ def dispatch(command,parent,root,output,nup_identity):
             record={'chain':CHAIN,'bytes':checkpoint.stat().st_size,'sha256':digest(checkpoint),'fullwarm_validated':False}
             (output/'v25-checkpoint.json').write_text(json.dumps(record,indent=2)+'\n')
             print(CHECKPOINT_SAVED,record['bytes'])
+        elif command in ('oot2-write-metal-archives-v25', 'oot2-read-metal-archives-v25', 'oot2-metal-archives-v25-info'):
+            try:
+                from .oot2_v25_official import ARCHIVE_CHECKPOINT, ARCHIVE_LIMIT, archive_checkpoint_files
+            except ImportError:
+                from oot2_v25_official import ARCHIVE_CHECKPOINT, ARCHIVE_LIMIT, archive_checkpoint_files
+            archive = output/ARCHIVE_CHECKPOINT
+            if command == 'oot2-write-metal-archives-v25':
+                upload = output/'v25-metal-archives-upload.zip'
+                parent.receive_file(upload.name, ARCHIVE_LIMIT)
+                try:
+                    with zipfile.ZipFile(upload) as z:
+                        report = archive_checkpoint_files(z)
+                    record = json.loads((output/'v25-checkpoint.json').read_text())
+                    if report['checkpoint_sha256'] != record['sha256']:
+                        raise ValueError('v25 Metal archive checkpoint source mismatch')
+                    upload.replace(archive)
+                finally:
+                    upload.unlink(missing_ok=True)
+                print('OOT2_V25_METAL_ARCHIVES_SAVED', archive.stat().st_size)
+            elif command == 'oot2-metal-archives-v25-info':
+                if not archive.exists():
+                    print('OOT2_V25_METAL_ARCHIVES_EMPTY')
+                else:
+                    regular(archive)
+                    with zipfile.ZipFile(archive) as z:
+                        report = archive_checkpoint_files(z)
+                    print('OOT2_V25_METAL_ARCHIVES_V1', archive.stat().st_size, digest(archive), report['checkpoint_sha256'])
+            else:
+                regular(archive)
+                parent.send_file(archive)
         elif command=='oot2-write-host-kit-v25':
             preserve(output/'OOT2HostKit-v25.tar.zst');parent.receive_file('OOT2HostKit-v25.tar.zst',1<<30)
         elif command=='oot2-write-archive-log-v25':parent.receive_file('oot2-v25-archives.log',32<<20)
