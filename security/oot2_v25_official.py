@@ -339,6 +339,7 @@ def build(root,slim,work):
             try:
                 publish_archive_checkpoint(bundle, work/ARCHIVE_CHECKPOINT)
             except (OSError, subprocess.CalledProcessError):
+                (work/ARCHIVE_CHECKPOINT).unlink(missing_ok=True)
                 print('V25 archive checkpoint unavailable; proceeding to IPA delivery.', flush=True)
     output=work/'fullwarm.ipa'
     required=slim.stat().st_size+sum(p.stat().st_size for p in bundle.iterdir())+(1<<30)
