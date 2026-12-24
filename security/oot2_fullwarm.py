@@ -46,8 +46,10 @@ def validate_render_coverage(meta):
     archived = meta['emitted_render']; total = meta['render_rows']
     device = meta.get('device_render_rows', 0)
     default_attribute = meta.get('device_default_attribute_rows', 0)
-    if (any(type(n) is not int or n < 0 for n in (archived, total, device, default_attribute))
-        or archived + device + default_attribute != total or not archived
+    layout = meta.get('device_render_layout_rows', 0)
+    if (any(type(n) is not int or n < 0 for n in (archived, total, device, default_attribute, layout))
+        or archived + device + default_attribute + layout != total or not archived
+        or (layout and meta.get('device_render_layout_reason') != 'native_non_archive_layout')
         or (device and meta.get('device_render_reason') != 'metal4_requires_fragment')):
         raise ValueError('full prewarm render coverage')
 
