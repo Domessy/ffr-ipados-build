@@ -9,16 +9,27 @@ from security.test_oot2_patch_nup_release import FIXTURE
 
 
 class V27ReleaseTests(unittest.TestCase):
-    def fixture(self, siblings, external):
+    def fixture(self, siblings, external, inputs=("runner",)):
         code = FIXTURE.replace('    aoc = extract_aoc(nx, keys, repo, work, app, fam, logs)\n', ANCHOR)
+        code = code.replace(
+            '    nup = Path(os.environ["OOT2_RELEASE_EPHEMERAL_NUP"])',
+            '    candidate = Path(os.environ["OOT2_RELEASE_EPHEMERAL_NUP"])\n'
+            f'    nup = [candidate if name == "runner" else candidate.parent.parent / "original.nup" '
+            f'for name in {inputs!r}]',
+        )
         code = code.replace('    platform = "ios"', f'    aoc_dir = {external!r}\n    nsz = None\n    platform = "ios"')
         code = code.replace('        toc_sha =', f'        siblings = {siblings!r}\n        toc_sha =')
         code = code.replace('def main(args=None):', 'def stage_external_dlc(work, directory): return None\n\ndef main(args=None):')
         return nup_release_source(code)
 
     def test_only_the_verified_single_container_without_external_dlc_is_released(self):
-        for siblings, external in [([], None), (['other.nup'], None), ([], '/external/dlc')]:
-            with self.subTest(siblings=siblings, external=external), tempfile.TemporaryDirectory() as d:
+        cases = [
+            ([], None, ('runner',)), (['other.nup'], None, ('runner',)),
+            ([], '/external/dlc', ('runner',)), ([], None, ()),
+            ([], None, ('original',)), ([], None, ('runner', 'original')),
+        ]
+        for siblings, external, inputs in cases:
+            with self.subTest(siblings=siblings, external=external, inputs=inputs), tempfile.TemporaryDirectory() as d:
                 root = Path(d); nup = root / 'oot2-nup/OcarinaOfTime.nup'
                 nup.parent.mkdir(); nup.write_bytes(b'synthetic runner input')
                 original = root / 'original.nup'; original.write_bytes(b'preserve original')
@@ -28,8 +39,8 @@ class V27ReleaseTests(unittest.TestCase):
                        'OOT2_RELEASE_EPHEMERAL_NUP_ID': f"{nup.stat().st_size}:{'ab'*32}"}
                 namespace = {'__name__': 'synthetic'}
                 with patch.dict(os.environ, env):
-                    exec(self.fixture(siblings, external), namespace)
-                    if not siblings and external is None:
+                    exec(self.fixture(siblings, external, inputs), namespace)
+                    if not siblings and external is None and inputs == ('runner',):
                         self.assertTrue(namespace['main']())
                         self.assertFalse(nup.exists())
                     else:

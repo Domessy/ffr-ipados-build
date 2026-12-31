@@ -18,6 +18,12 @@ def nup_release_source(code):
         raise ValueError('v27 NUP lifecycle anchor')
     injection = INJECTION.replace('and not g.get("programs", "")',
         'and not g.get("programs", "")\n            and not fam["nup"].siblings\n            and aoc_dir is None')
+    # Upstream accepts several NUPs. This optimization is safe for the one
+    # runner-owned container only, after extraction and the existing identity checks.
+    injection = injection.replace(
+        'and nup is not None\n            and Path(nup).resolve() == expected',
+        'and len(nup) == 1\n            and nup[0].resolve() == expected',
+    )
     result = code.replace(ANCHOR, ANCHOR + injection)
     compile(result, 'build_ipa_from_nsp.py', 'exec')
     return result
@@ -37,7 +43,7 @@ def prepare(root):
     subprocess.run(['git','-C',str(root),'apply','--check',str(patch.resolve())],check=True)
     verify_profile(root,m['registered_profile'])
     script=root/'scripts/build_ipa_from_nsp.py';code=script.read_text()
-    if "if fam['nup'].siblings:" not in code:raise ValueError('v27 NUP sibling contract')
+    if "if fam['nup'].siblings:" not in code or 'nup = nup_files(nsp_dir)' not in code:raise ValueError('v27 NUP sibling contract')
     code=nup_release_source(code)
     subprocess.run(['git','-C',str(root),'apply',str(patch.resolve())],check=True)
     script.write_text(code)
