@@ -27,7 +27,7 @@ def build_identity():
     variant = os.environ.get('OOT2_RUNTIME_VARIANT', 'upstream-v4')
     if variant == 'upstream-v4':
         return PIN, CHAIN, None
-    if variant in ('ipad-v5', 'ipad-v6', 'ipad-v7', 'ipad-v8', 'ipad-v9', 'ipad-v10', 'ipad-v11', 'ipad-v12', 'ipad-v13', 'ipad-v14', 'ipad-v15', 'ipad-v16', 'ipad-v17', 'ipad-v18', 'ipad-v19', 'ipad-v20', 'ipad-v21', 'ipad-v22', 'ipad-v23', 'ipad-v24', 'ipad-v25', 'ipad-v26'):
+    if variant in ('ipad-v5', 'ipad-v6', 'ipad-v7', 'ipad-v8', 'ipad-v9', 'ipad-v10', 'ipad-v11', 'ipad-v12', 'ipad-v13', 'ipad-v14', 'ipad-v15', 'ipad-v16', 'ipad-v17', 'ipad-v18', 'ipad-v19', 'ipad-v20', 'ipad-v21', 'ipad-v22', 'ipad-v23', 'ipad-v24', 'ipad-v25', 'ipad-v26', 'ipad-v27'):
         data = Path(__file__).with_name(f'oot2_{variant.replace("-", "_")}_manifest.json').read_bytes()
         manifest = json.loads(data)
         return manifest['base_revision'], manifest['shader_chain'], hashlib.sha256(data).hexdigest()
@@ -84,7 +84,11 @@ def collect(temp):
                 p = canonical
             add(p, member)
     header = source / 'dm/host/gen' / TITLE / 'game_profile.h'
-    add(header, 'generated/game_profile.h')
+    runtime_profile = gen / 'dm/game_profile.tsv'
+    if runtime_profile.is_file():
+        add(runtime_profile, 'generated/game_profile.tsv')
+    else:
+        add(header, 'generated/game_profile.h')
     if 'patched/main.fixups.tsv' not in files or sum(p.stat().st_size for p in files.values()) > LIMIT:
         raise ValueError('buildkit incomplete or too large')
     return files
