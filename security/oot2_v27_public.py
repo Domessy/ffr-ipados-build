@@ -9,6 +9,8 @@ def main(root,work):
     if subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()!=PIN:raise ValueError('v27 pin')
     if subprocess.check_output([sys.executable,str(root/'dm/gfx/tools/dmsh_chain.py')],text=True).strip()!=CHAIN:raise ValueError('v27 chain')
     if json.loads((root/'.oot2-v27.json').read_text())!={'base':PIN,'chain':CHAIN,'recipe_sha256':recipe()}:raise ValueError('v27 provenance')
+    subprocess.run([sys.executable, str(Path(__file__).with_name('oot2_v27_nup_preflight.py')),
+                    str(root)], check=True)
     from oot2_v27_profile import verify_profile
     from oot2_v27_seed import build_parser
     build_parser(root, work/'prewarm-skey')

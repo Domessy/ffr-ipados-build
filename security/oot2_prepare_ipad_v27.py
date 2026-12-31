@@ -24,6 +24,12 @@ def nup_release_source(code):
         'and nup is not None\n            and Path(nup).resolve() == expected',
         'and len(nup) == 1\n            and nup[0].resolve() == expected',
     )
+    injection = injection.replace(
+        'and not fam["nup"].siblings',
+        'and not fam["nup"].siblings\n'
+        '            and len(fam["nup"].nups) == 1\n'
+        '            and fam["nup"].nups[0].path.resolve() == expected',
+    ).replace("fam['nup'].toc_sha", "fam['nup'].nups[0].toc_sha")
     result = code.replace(ANCHOR, ANCHOR + injection)
     compile(result, 'build_ipa_from_nsp.py', 'exec')
     return result

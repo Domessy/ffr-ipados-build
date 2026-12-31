@@ -18,7 +18,12 @@ class V27ReleaseTests(unittest.TestCase):
             f'for name in {inputs!r}]',
         )
         code = code.replace('    platform = "ios"', f'    aoc_dir = {external!r}\n    nsz = None\n    platform = "ios"')
-        code = code.replace('        toc_sha =', f'        siblings = {siblings!r}\n        toc_sha =')
+        code = code.replace(
+            '        toc_sha = bytes.fromhex("ab" * 32)',
+            f'        siblings = {siblings!r}\n'
+            '        nups = [type("Container", (), {"path": path, "toc_sha": bytes.fromhex("ab" * 32)}) '
+            'for path in nup]',
+        )
         code = code.replace('def main(args=None):', 'def stage_external_dlc(work, directory): return None\n\ndef main(args=None):')
         return nup_release_source(code)
 
