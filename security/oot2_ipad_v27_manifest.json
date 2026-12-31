@@ -1,0 +1,54 @@
+{
+  "base_revision": "0581ea2aba9021ebea1e74535f518c45d31ee5ab",
+  "shader_chain": "dae97bef2523",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "6c8305e69d8f650a2968e2413433563216286c55a9bc0293dfc490d930720665",
+    "scripts/build_ipa_from_nsp.py": "9234484548c5aa3c7ced8721844d990476cdbc343dd26da6e7c67359e4fd0fc0",
+    "dm/gfx/nvn/nvn_mtl.m": "e41b65c4048fb03f5a0f17836c8e55c2af3d3cceea8843dee47a9a73cf3eaa94",
+    "dm/gfx/tests/Makefile": "320cbed452ed6a09332e49b507e0689eb33a4c9d34865784264ef61745dc7fdc"
+  },
+  "seed_counts": {
+    "C": 3557,
+    "R": 45829,
+    "M": 1209
+  },
+  "scope": "December 31 snapshot, legacy sparse prewarm normalization, render-target eviction, scheduling fixes and runtime iOS profiles",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "1f861c5b47293137bd909b7d12d9cf622637313a25a067765e4adb9b4ee1a505",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "fba05fafadfc58895aeb059f2baee2a9f52e6f3cd7e386beeddae0b3bd2e6df2",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "cccd77ba0c9411f5cc9a4be05671ef3d8e7eeac97f2442650c363e421d21d4ed",
+    "game.tsv": "cd6df864b5b1c44ca8f6385deec2623acf5edc1febe6d732e834189556b5d9cb",
+    "patches.py": "1f0e56d61292e11981a271cd04409cfab10ce011bf8e996e936189d7ae555e31"
+  },
+  "screen_aspect_default": "Upstream sized-layer presentation; per-game Vert+ removed by upstream",
+  "upstream_seed_counts": {
+    "C": 3946,
+    "R": 88745,
+    "M": 2745
+  },
+  "other_version_seed_counts": {
+    "C": 389,
+    "R": 16163,
+    "M": 652
+  },
+  "unreconstructable_render_rows": 5,
+  "bias_clamp_render_rows": 6537,
+  "normalized_seed_rows": {
+    "invalid_a2c_R": 63,
+    "duplicate_R": 26685,
+    "duplicate_M": 884
+  },
+  "upstream_commits_after_v26": 361
+}

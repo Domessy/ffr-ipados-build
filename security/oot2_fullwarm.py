@@ -30,13 +30,15 @@ def build_exporter(root):
     return root / 'dm/gfx/tests/oot2_fullwarm_export'
 
 
-def export(root, inputs, output):
+def export(root, inputs, output, *, profile=None):
     root, inputs, output = map(lambda p: Path(p).resolve(), (root, inputs, output))
     executable = root / 'dm/gfx/tests/oot2_fullwarm_export'
     if not executable.is_file(): executable = build_exporter(root)
     if output.exists(): raise ValueError('full-list export output already exists')
     # Ensure the tool never inherits the player's controls, saves or overrides.
     env = {k: v for k, v in os.environ.items() if not k.startswith(('DM_', 'DMSH_'))}
+    if profile is not None:
+        env['DM_GAME_PROFILE'] = str(Path(profile).resolve(strict=True))
     subprocess.run([str(executable), str(inputs / 'msl'), str(inputs / 'dm/shader_map.tsv'), str(output)], env=env, check=True)
     return validate_export(output)
 
