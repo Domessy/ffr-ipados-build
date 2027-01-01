@@ -42,7 +42,7 @@ index b06cfde..206dd2a 100644
 +        NSString *path = [@(getenv("DM_MSL_DIR")) stringByAppendingPathComponent:@"oot2-host-bias-clamp.metallib"];
 +        id<MTLLibrary> lib = lib_from_file(path, &e);
 +        NSString *digest = lib ? objc_getAssociatedObject(lib, &g_lib_tag) : nil;
-+        if (digest) lib_tag(lib, ["host_msl:bias_clamp:" stringByAppendingString:digest]);
++        if (digest) lib_tag(lib, [@"host_msl:bias_clamp:" stringByAppendingString:digest]);
 +#else
          id<MTLLibrary> lib = sh_host_lib("bias_clamp", &e);
 +#endif

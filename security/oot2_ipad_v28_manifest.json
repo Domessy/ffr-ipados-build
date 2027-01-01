@@ -14,7 +14,7 @@
   },
   "scope": "January 1, 2027 snapshot with the refactored NVN layer split and the documented inbox seed import of 161 R rows; legacy sparse prewarm normalization, render-target eviction, scheduling fixes and runtime iOS profiles preserved",
   "gpu_runtime_validated": false,
-  "patch_sha256": "5e72653b692672e6d8cf965ced9eb8a0047b4a4dd279ff112b24fc659dec475e",
+  "patch_sha256": "870d4b0b73e09e2ab26df89ea77c097bee63c2bc3db96305c634599f3a6ac8e3",
   "new_files": [
     "dm/gfx/nvn/oot2_fullwarm_export.inc",
     "dm/gfx/tests/oot2_fullwarm_harness.m"
