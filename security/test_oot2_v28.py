@@ -121,7 +121,7 @@ class V28Tests(unittest.TestCase):
             o.install_indexes(src,out);self.assertEqual(archive.with_suffix('.keys').read_bytes(),raw)
     def test_metadata_coverage_cannot_silently_omit_or_misclassify_rows(self):
         seed={'R':45990,'M':1209}
-        coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6537,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+        coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6542,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
         report={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{'a':{}}}
         o.metadata_coverage(report,seed,['a'])
         for key,value in [('render_rows',7137),('bias_clamp_render_rows',6536),('emitted_mesh',163),('failed_tasks',1),('pipeline_creation_used',True),('stale_keys',1)]:
@@ -134,7 +134,7 @@ class V28Tests(unittest.TestCase):
                 root=Path(d);source=self.fixture(root);target=root/'metadata.ipa';pre='Payload/Game.app/pso/'
                 with zipfile.ZipFile(source) as z:files={i.filename:z.read(i) for i in z.infolist()}
                 report=json.loads(files[pre+'oot2-v28.json']);archive=o.GPU+'-prewarm-00.mtl4a'
-                coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6537,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+                coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6542,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
                 metadata={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{archive:report['resources'][archive]}}
                 files[pre+'fullwarm.json']=json.dumps(metadata).encode()
                 count = 46393 if fault == 'render index' else 46394
