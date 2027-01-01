@@ -393,9 +393,9 @@ index 0000000..f86cf5a
 +    setenv("DM_PSO_ARCHIVE", "off", 1); setenv("DM_PSO_BUNDLE", "off", 1);
 +    setenv("DM_PSO_MTL4", "1", 1); setenv("DM_NVN_PREDICT", "0", 1);
 +    g_pre_tool = 1;
-+    // A real MTLDevice is needed only to expose library/function metadata.
-+    // Unlike mtl_init(), this creates no queues, GPU buffers or host PSOs.
-+    g_dev = MTLCreateSystemDefaultDevice();
++    // Metadata-only, but the prebuild tool starts the device via ps_init(); the
++    // runner's paravirtual GPU has no Metal 4, so take the classic device.
++    g_dev = (__bridge id<MTLDevice>)mtl_device_classic();
 +    if (!g_dev) return 3;
 +    shmap_load();
 +    NSString *shmap_dir = [@(argv[2]) stringByDeletingLastPathComponent];
