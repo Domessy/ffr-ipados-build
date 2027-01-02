@@ -8,8 +8,8 @@ try:
 except ImportError:
     from oot2_patch_nup_release import INJECTION
     from oot2_v28_profile import verify_profile
-PIN='807d1dafa9f3ca3f0fa5aec48fbff509cafadee5'
-CHAIN='fcf0003672c2'
+PIN='5cefc63420aa12683a38a910160703610608a481'
+CHAIN='6fb7777ce1a5'
 TITLE='0400486024DEC000'
 ANCHOR = "    aoc = stage_external_dlc(work, aoc_dir) if aoc_dir is not None else extract_aoc(nx, keys, repo, work, app, fam, logs, **({'nsz': nsz} if nsz is not None else {}))\n"
 

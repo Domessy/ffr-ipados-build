@@ -9,10 +9,10 @@ from security.oot2_prepare_ipad_v28 import PIN,CHAIN,recipe
 class V28Tests(unittest.TestCase):
     def fixture(self,root,chain=CHAIN,incomplete=False):
         pre='Payload/Game.app/';p=root/'fixture.ipa';host=bytes.fromhex('cffaedfe0c000001')+b'host'
-        seed={'C':3557,'R':45990,'M':1209};manifest=''.join(f'{k}\t{i}\n' for k,n in seed.items() for i in range(n))
+        seed={'C':3557,'R':46045,'M':1209};manifest=''.join(f'{k}\t{i}\n' for k,n in seed.items() for i in range(n))
         seed_blob=gzip.compress(manifest.encode(),mtime=0)
         archive=o.GPU+'-prewarm-00.mtl4a'
-        files={o.GPU+'.mtl4a':b'base',archive:b'full',archive[:-6]+'.keys':b'DMPSOIX2'+struct.pack('<IIQ',0 if incomplete else 1,1,123),'prewarm.tsv':f'chain\t{CHAIN}\nfiles\t1\nlines\t47199\n'.encode(),'prebuilt.tsv':f'chain\t{CHAIN}\n'.encode(),'archive.tsv':b'prewarm\t1 files (1 MB) from 47199 rows, 0 pipelines left out\n'}
+        files={o.GPU+'.mtl4a':b'base',archive:b'full',archive[:-6]+'.keys':b'DMPSOIX2'+struct.pack('<IIQ',0 if incomplete else 1,1,123),'prewarm.tsv':f'chain\t{CHAIN}\nfiles\t1\nlines\t47254\n'.encode(),'prebuilt.tsv':f'chain\t{CHAIN}\n'.encode(),'archive.tsv':b'prewarm\t1 files (1 MB) from 47254 rows, 0 pipelines left out\n'}
         report={'chain':CHAIN,'source':PIN,'recipe_sha256':recipe(),'gpu':o.GPU,'platform':'ios','host_sha256':hashlib.sha256(host).hexdigest(),'seed_counts':seed,'seed_sha256':hashlib.sha256(seed_blob).hexdigest(),'prewarm_files':1,'resources':{n:{'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for n,b in files.items()}}
         with zipfile.ZipFile(p,'w') as z:
             z.writestr(pre+'Info.plist',plistlib.dumps({'CFBundleIdentifier':'org.nxnative.0400486024dec000','CFBundleExecutable':'Game'}));z.writestr(pre+'Game',host);z.writestr(pre+f'msl/b-{chain}.img',b'synthetic library')
@@ -71,7 +71,7 @@ class V28Tests(unittest.TestCase):
                             o.read_seed(archive, '')
 
     def test_official_receipt_validates_expanded_manifest_and_all_hashes(self):
-        with tempfile.TemporaryDirectory() as d:self.assertEqual(o.validate_delivery(self.fixture(Path(d)))['seed_counts']['R'],45990)
+        with tempfile.TemporaryDirectory() as d:self.assertEqual(o.validate_delivery(self.fixture(Path(d)))['seed_counts']['R'],46045)
     def test_old_chain_and_incomplete_index_are_rejected(self):
         for chain,bad in [('a9bfaeb9fa8c',False),('03a3ac831bfb',False),('26e1a5f38264',False),(CHAIN,True)]:
             with tempfile.TemporaryDirectory() as d:
@@ -120,8 +120,8 @@ class V28Tests(unittest.TestCase):
             raw=b'DMPSOIX2'+struct.pack('<IIQ',1,1,123);index.write_bytes(raw)
             o.install_indexes(src,out);self.assertEqual(archive.with_suffix('.keys').read_bytes(),raw)
     def test_metadata_coverage_cannot_silently_omit_or_misclassify_rows(self):
-        seed={'R':45990,'M':1209}
-        coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6542,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+        seed={'R':46045,'M':1209}
+        coverage={'render_rows':46045,'emitted_render':45278,'bias_clamp_render_rows':6543,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
         report={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{'a':{}}}
         o.metadata_coverage(report,seed,['a'])
         for key,value in [('render_rows',7137),('bias_clamp_render_rows',6536),('emitted_mesh',163),('failed_tasks',1),('pipeline_creation_used',True),('stale_keys',1)]:
@@ -134,10 +134,10 @@ class V28Tests(unittest.TestCase):
                 root=Path(d);source=self.fixture(root);target=root/'metadata.ipa';pre='Payload/Game.app/pso/'
                 with zipfile.ZipFile(source) as z:files={i.filename:z.read(i) for i in z.infolist()}
                 report=json.loads(files[pre+'oot2-v28.json']);archive=o.GPU+'-prewarm-00.mtl4a'
-                coverage={'render_rows':45990,'emitted_render':45223,'bias_clamp_render_rows':6542,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
+                coverage={'render_rows':46045,'emitted_render':45278,'bias_clamp_render_rows':6543,'device_render_rows':767,'device_render_reason':'metal4_requires_fragment','mesh_rows':1209,'emitted_mesh':1171,'device_mesh_rows':38,'device_mesh_reason':'native_fallback_fragment','failed_tasks':0,'periods':1,'pipeline_creation_used':False,'new_shaders_compiled':False}
                 metadata={'chain':CHAIN,'gpu':o.GPU,'platform':'ios','coverage':coverage,'archives':{archive:report['resources'][archive]}}
                 files[pre+'fullwarm.json']=json.dumps(metadata).encode()
-                count = 46393 if fault == 'render index' else 46394
+                count = 46448 if fault == 'render index' else 46449
                 files[pre+archive[:-6]+'.keys']=b'DMPSOIX2'+struct.pack('<II',1,count)+struct.pack('<Q',123)*count
                 del files[pre+o.GPU+'.mtl4a']
                 for index in (1, 2):

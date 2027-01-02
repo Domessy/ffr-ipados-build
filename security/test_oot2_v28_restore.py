@@ -163,7 +163,7 @@ class V28RestoreTests(unittest.TestCase):
         self.assertIn(g.CHECKPOINT_INFO,next(s['run'] for s in jobs['finish']['steps'] if 'oot2-checkpoint-v28-info' in s.get('run','')))
         for name, job in jobs.items():
             scripts = '\n'.join(step.get('run','') for step in job['steps'])
-            self.assertIn('807d1dafa9f3ca3f0fa5aec48fbff509cafadee5', scripts)
+            self.assertIn('5cefc63420aa12683a38a910160703610608a481', scripts)
             if name == 'finish':
                 self.assertEqual(job['timeout-minutes'], 360)
                 self.assertNotIn('security/oot2_v28_public.py', scripts)

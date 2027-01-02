@@ -165,7 +165,7 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 807d1dafa9f3ca3f0fa5aec48fbff509cafadee5
+        git -C "$SRC" fetch -q --depth 1 origin 5cefc63420aa12683a38a910160703610608a481
         git -C "$SRC" checkout -q --detach FETCH_HEAD
         python3 security/oot2_prepare_ipad_v28.py "$SRC"
         "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v28_public.py "$SRC" "$RUNNER_TEMP/public-v28" > "$RUNNER_TEMP/public-v28.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v28.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v28.log"; exit 1; }
@@ -486,7 +486,7 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 807d1dafa9f3ca3f0fa5aec48fbff509cafadee5
+        git -C "$SRC" fetch -q --depth 1 origin 5cefc63420aa12683a38a910160703610608a481
         git -C "$SRC" checkout -q --detach FETCH_HEAD
         python3 security/oot2_prepare_ipad_v28.py "$SRC"
         "$RUNNER_TEMP/oot2-venv/bin/python" security/oot2_v28_public.py "$SRC" "$RUNNER_TEMP/public-v28" > "$RUNNER_TEMP/public-v28.log" 2>&1 || { grep -nE '(^|[[:space:]])(fatal error:|error:|FAIL:|ERROR:|Undefined symbols|ld:|make: \*\*\*)' "$RUNNER_TEMP/public-v28.log" | tail -80 || true; tail -140 "$RUNNER_TEMP/public-v28.log"; exit 1; }
@@ -809,7 +809,7 @@ jobs:
         SRC="$RUNNER_TEMP/nxnative"
         git init -q "$SRC"
         git -C "$SRC" remote add origin https://github.com/seedds/nxnative.git
-        git -C "$SRC" fetch -q --depth 1 origin 807d1dafa9f3ca3f0fa5aec48fbff509cafadee5
+        git -C "$SRC" fetch -q --depth 1 origin 5cefc63420aa12683a38a910160703610608a481
         git -C "$SRC" checkout -q --detach FETCH_HEAD
         python3 security/oot2_prepare_ipad_v28.py "$SRC"
         # The checkpoint is published only after the full Apple gate passes in build or resume.

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-CHAIN = 'fcf0003672c2'
+CHAIN = '6fb7777ce1a5'
 SOURCE = r'''#include <metal_stdlib>
 using namespace metal;
 constant bool dm_border_off [[function_constant(120)]];
