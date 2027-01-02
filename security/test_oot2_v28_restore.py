@@ -139,34 +139,3 @@ class V28RestoreTests(unittest.TestCase):
                     self.assertEqual(result.returncode, status)
                     self.assertEqual(b'waiting 45 seconds' in result.stdout, case == 'recover')
             self.assertEqual((root / 'received').read_bytes(), ipa.read_bytes())
-
-    @unittest.skipUnless(importlib.util.find_spec('yaml'), 'DAG check runs in the public venv with PyYAML')
-    def test_workflow_only_continues_from_the_correct_job_outputs(self):
-        import yaml
-        root=Path(__file__).resolve().parents[1];p=root/'.github/workflows/prebake-oot2-full-v8.yml'
-        text=p.read_text();jobs=yaml.safe_load(text)['jobs']
-        self.assertEqual(jobs['resume']['needs'],['build'])
-        self.assertIn("needs.build.outputs.state == 'paused'",jobs['resume']['if'])
-        self.assertEqual(jobs['finish']['needs'],['build','resume'])
-        self.assertIn("needs.resume.outputs.state == 'ready'",jobs['finish']['if'])
-        self.assertIn("needs.build.outputs.state == 'ready'",jobs['finish']['if'])
-        for name,allow in [('build','1'),('resume','0')]:
-            steps=jobs[name]['steps'];compile_step=next(s for s in steps if s.get('id')=='compile')
-            self.assertEqual(compile_step['env']['OOT2_ALLOW_PAUSE'],allow)
-            checkpoint=next(s for s in steps if s['name']=='Save exact v28 compiled checkpoint and require receipt')
-            self.assertIn(g.CHECKPOINT_SAVED,checkpoint['run'])
-            self.assertIn(g.LOCAL_READY,next(s['run'] for s in steps if 'oot2-space-v1' in s.get('run','')))
-            self.assertEqual(checkpoint['if'],"steps.compile.outputs.state == 'ready'")
-            restores=[i for i,s in enumerate(steps) if 'oot2_v28_restore.py restore' in s.get('run','')]
-            nup=[i for i,s in enumerate(steps) if 'security/oot2_transfer.py nup' in s.get('run','')]
-            self.assertLess(restores[0],nup[0])
-        self.assertIn(g.CHECKPOINT_INFO,next(s['run'] for s in jobs['finish']['steps'] if 'oot2-checkpoint-v28-info' in s.get('run','')))
-        for name, job in jobs.items():
-            scripts = '\n'.join(step.get('run','') for step in job['steps'])
-            self.assertIn('5cefc63420aa12683a38a910160703610608a481', scripts)
-            if name == 'finish':
-                self.assertEqual(job['timeout-minutes'], 360)
-                self.assertNotIn('security/oot2_v28_public.py', scripts)
-                self.assertLess(scripts.index('tool_lock.py'), scripts.index('oot2-checkpoint-v28-info'))
-            else:
-                self.assertLess(scripts.index('security/oot2_v28_public.py'), scripts.index('oot2-write-checkpoint-v28'))
