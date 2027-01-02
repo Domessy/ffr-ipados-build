@@ -1,0 +1,49 @@
+{
+  "base_revision": "72bec7ba4452348df4d7b6177114a7c511e7905d",
+  "shader_chain": "678ec29da40b",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "14c49950a7549ed9a2469ec5e4f781daf48bac72e74e47196725c2319edecfe0",
+    "scripts/build_ipa_from_nsp.py": "51e9adfd0054ec28a242452e3d16b0aaf79f5eb86a7f520a2e9d12c23058638c",
+    "dm/gfx/nvn/nvn_mtl.m": "6219d183ee5b232da057824073353721a122d10a39ec5adb2d78de3994b7959a",
+    "dm/gfx/tests/Makefile": "fd7b4c9e44c0d900983f36085c546f285987ed3f97b2a5892666f3ac4356ce8e"
+  },
+  "seed_counts": {
+    "R": 44687,
+    "C": 3557,
+    "M": 1493
+  },
+  "scope": "December 7 upstream snapshot, Metal alias barriers and iOS critical memory pressure",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "8e1786b886d4f910cc4e9c21f7f78f20421ebd21e01454b037bf979a5948d7b5",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "2c36a282647438ddaad88655d1c2d247818cd5767660123e45bad7843ca9f6f0",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "bef3584dcce3c329a4b9685b00d7b4ea966d4e176d8233f8835fe282e4450553",
+    "game.tsv": "160bf683c179daacf36570512f14902b017049eaf33183dd54fcdb1c7d18229e",
+    "patches.py": "9108fb1f6cd61c095751d44d1389d4cfcaaa8dfe10200e3af51052f1df28f674",
+    "shape_anchor.c": "e77b2b496974be2678765976813e237d2bf57dafa0a43e33818c9244fd9802c1"
+  },
+  "screen_aspect_default": "upstream iOS Match screen (auto); optional 16:9 remains available after all hooks match",
+  "upstream_seed_counts": {
+    "R": 58028,
+    "C": 3920,
+    "M": 2015
+  },
+  "other_version_seed_counts": {
+    "R": 13336,
+    "C": 363,
+    "M": 522
+  },
+  "unreconstructable_render_rows": 5,
+  "upstream_commits_after_v21": 89
+}

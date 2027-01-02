@@ -1086,3 +1086,596 @@ Vérification indépendante complète : en-têtesZIP64 valides, cataloguelibarch
 Contenu :33365bases+4125compute,rest=0 (rest_pairs.tsv absent légalement),2678R archivées+164M archivées ;13R sans fragment restent au préchauffage natifMTLDevice, couverture totale2691R+164M,0erreur/0clé stale. Les12groupesR/M ont tous été réutilisés depuis le cache (reused_groups=12), aucune régénération shader. Chaîned24f05cf9d78 conservée, loader complet et8correctifs hôtePR80 présents dans la provenance.
 
 La livraison peut être testée dans LiveContainer par l’utilisateur, Metal4 pipelines activé, sauvegardes/caches conservés. Relever préparation1er/2elancement, archives ouvertes ET pipelines trouvés dans les archives, même trajet10min puis session prolongée si stable, pauses et mémoire/Jetsam. Protocolelivrables/PROTOCOLE-TEST-IPAD-V8-FULLWARM-2026-11-12.md /docs/OOT2-IPAD-FULL-PREWARM-TEST.md. Aucun gainFPS/RAM/préparation ni stabilitéM5 établi avant test réel.
+
+### 14/11/2026 — audit du commentaire 19609742 et branche expérimentale
+
+Branche séparée `experimental/oot2-20261114-host-optimizations`, basée sur main37a219d1. Audit détaillé : `docs/OOT2-EXPERIMENTAL-2026-11-14.md`. Dernier amont examiné5a4e23a2 (chaîne d254), recette expérimentale maintenue sur ccd/d24 après préparation fullwarm+refresh. Port partiel PR2306 : grandes textures Depth16/32 initialisées par copies4Mio, seuil16Mio ; rollback via DM_NVN_DEPTH_ZERO_COPY=0. Les retries amont ne sont pas transplantés sur nos uploads partiels. Port f63ecbd4 : index des pages de la soumission dans gw_commit, évite balayage16384slots (+32Kio statiques).
+
+Recette hash-locked `oot2_experimental_prepare.py`, manifeste et patch séparés, testCPU réel fences/reset/wrap, fixtureGPU profondeur amont. Application fraîche vérifiée ;131tests Python réussis. CI publique expérimentale à compléter. Aucun build privé, aucune installation, main/IPA/caches privés non modifiés. Les workflows privés existants n’appliquent PAS automatiquement la recette expérimentale.
+
+Nouveau correctif8653238e (RT écrasés et inutilisés3s, footprint Mac amont5,4→3,7Go) prioritaire pour un lot suivant avec adaptation complète du propriétaire interne et testt_dead_targets ; pas repris partiellement. Commentaire :2241 est framegen,2218/1969 issues,2078 non résolu ; cible30 déjà supportée, stand-ins présents. PinningRAM/HUD privé sans source non reproduit. GainsM5 et stabilité inconnus ; protocole A/B dans le document d’audit.
+
+PR expérimentale **91** : https://github.com/Domessy/ffr-ipados-build/pull/91 (draft, non fusionnée). Code800591e5 validé par CI43603314990 SUCCESS (2min02s) :925checksCPU/0failed, fixture profondeur compilée, BUILD SUCCEEDED/hôte iOS lié sur fixture publique. CI synthétique43603315123 également SUCCESS.131tests locaux et contrôles négatifs rollback/refus seconde application réussis. Preuves resultats/oot2-experimental-validation-20261114.json etoot2-experimental-public-ci-43603314990.log. Aucun testGPU/M5 exécuté, aucun buildIPA privé lancé.
+
+### 14/11/2026 — lancement expérimental autorisé
+
+Utilisateur : « Lances le build expérimental ». Workflow sur la branche expérimentale raccordé explicitement à oot2_experimental_prepare après fullwarm+refresh. Hôte reconstruit avec marqueur host_experiment dans le rapport embarqué. Route SSH indépendante oot2-fullwarm-v8-write-experimental-slim : exige identité du patch expérimental avant assemblage, sortie ZeldaOcarinaOfTime-ipad-v8-fullwarm-experimental-livecontainer.ipa et slim/rapport distincts. Log fullwarm expérimental distinct. Passerelle neutre déployée atomiquement, ancien fichier conservé. Pas de fusion main ni remplacement de l’IPA stable.132tests locaux réussis (isolation livraison et refus mauvaise provenance ajoutés). Kit60,6Mo et cacheR/M366,6Mo présents ; NUP inutile, chaîne d24 conservée. Run et état initial à reporter après dispatch.
+
+Dispatch confirmé : **run43604382594**, https://github.com/Domessy/ffr-ipados-build/actions/runs/43604382594 ; modebuild, branche expérimentale, code17c646cb0b81b8d42771ca1b386dc790690dce7e, état initialqueued. Ledgerresultats/oot2-experimental-run-43604382594.json. Aucun succès de compilation/livraison ni testM5 encore établi. Caches AOT/RM existants SHA vérifiés par les routesinfo avant départ ; transfert de slim+kit+caches attendu, sans NUP ni traduction shader.
+
+### 14/11/2026 — livraison expérimentale vérifiée, run43604382594 SUCCESS
+
+Build17c646cb terminé avec succès (14:21:41–15:26:40UTC). IPA complète distincte : **resultats/ZeldaOcarinaOfTime-ipad-v8-fullwarm-experimental-livecontainer.ipa**, **34537184828octets (34,54Go /32,17Gio)** ; slim expérimental conservé séparément. Aucun changement à l’IPA stable livrée auparavant, aucune installation/signature/action appareil par l’agent.
+
+Contrôle indépendant : en-têtesZIP64 et catalogue libarchive valides ; tous les membres relus et CRC vérifiés ;26ressources originales SHA256 identiques à l’input, RomFS SHA872de47b913bb97890880e9f17dccedc4144953a258e9a6aecf04c379427a669 identique. Hôtearm64Mach-O nouveau SHAedda2682ae10c065f662866610dd8336a690f257faf554461f5946707c9b6ed9 conforme au rapport embarqué. Marqueur expérimental vérifié contre manifeste : patch4172818aa5bd779635ea992ec8598967812716262e77130e7005914c0339c1fd, commitsf993848a/d8a865a2/f63ecbd4 ;8refresh hôte précédents conservés. Chaîned24 inchangée.
+
+Archives :12/12groupesR/M réutilisés, SHA et tailles vérifiés ;2678R archivées+164M,13R depth-only gardées au préchauffage natifMTLDevice ;2691R totales,0failed/0stale.33365bases+4125compute,rest=0 ;aucune régénération shader. Preuves resultats/ipad-v8-fullwarm-experimental-delivery-verified-20261114.json etoot2-experimental-run-43604382594-public.log. Ledger mis à jour. CI publiques du raccordement43604380615/616/638/672 également vertes.
+
+Prochaine validation utilisateur : Metal4 pipelines activé ; mêmes autres options que référence stable ;3chargements de la même sauvegarde, trajet10min et transition de zone, relever crash/GPUOOM/Jetsam, pauses, textures/ombres et préparation premier/deuxième lancement. Aucun bénéficeM5 mesuré à ce stade ; correctif8653238e NON inclus. PR91 maintenue expérimentale/non fusionnée.
+
+### 15/11/2026 — nouvel audit upstream OOT2/discussion1789, aucun run lancé
+
+Amont23790f8d, chaîne30f68cc57128 comparée à5a4e23a2 ; IPA livrée toujours d24/expérimentale run43604382594. Audit détaillé docs/OOT2-UPSTREAM-AUDIT-2026-11-15.md. API discussion :45commentaires, réponses lues, pas de pagination restante ; nouvelles mesures M2/M4 et nouvelles propositions vérifiées dans leur code, pas seulement leurs descriptions.
+
+Priorités proposées : PR2715/DM_RES_CB (ouverte, expérimental, résidence par command buffer, adaptation des chemins et testt_res_cb nécessaires),960d203e (lookahead des vrais draws, runtime applicable sans conflit),addbe8d6 (DM_MEMSTAT/THRCPU après env.txt iOS, applicable), séquencecadence b1ba6570/293b1d4d/edc07d34 (dépendances à porter ensemble). d9f05398 accélère l’ouverture à froid,3e628a0d conserve mieux les archives en sortie gracieuse ; pas de garantie aprèsJetsam.
+
+MetalFX9e0ddeeb : notre shader_map source donne22clés anciennes/61nouvelles. Le port doit inclure correction couleur sqrt, shadercopy interne et delta vérifié des seules définitions de profil upscaler : l’égalité de profil capturé ferait sinon échouer le build. Pas de simple ajout de variable ni d’ancien patch incomplet.8653238RTdead reste prioritaire mémoire mais NON intégré. PR1386draft dédupe exclue (incompatible guestfile actif, limites explicites de perte d’écriture/EFAULT). fb26adfc margeguestfile applicable mais redondant avec notre DM_GUEST_FILE=1 explicite.
+
+Preuves resultats/discussion1789-audit-20261115.json,oot2-pr-audit-20261115.json,oot2-integration-feasibility-20261115.json. Vérifications d’application à blanc seulement, aucune modification native, aucune compilation privée/IPA lancée. Les optimisations de traduction/cache upstream ne raccourciront pas les transferts de notre pipeline hôte déjà sans NUP/traduction. Gains M5 non mesurés.
+
+### 15/11/2026 — intégration complète demandée, validation avant run
+
+Utilisateur : « Non intègres tout et lances le run. » Nouveau layeroot2_next après la recette expérimentale livrée : résidenceparCB2715 (défaut iOS1, env0désactivable), RTdead8653238 adapté au propriétaire interne ET bitmap de lectures simpled24, prédiction960d203e, cadence complète+119tests et rythme des vidéos2622, diagnosticsiOS, margeguestfile, prélecturearchives, lifecycle/écriture des archives, MetalFXsqrt et détection61clés. Shaderstraduits privés conservés ; aucun déplacement des caches. Profil capturé : seul delta autorisé2définitionsupscaler, dérivées et vérifiées dans shader_map original, autresdéfinitions et modules strictement inchangés.136tests pipeline locaux réussis ; recette complète appliquée àcheckoutfrais ; compilation/lien/CPU/GPUfixture à vérifier enCI avantbuildprivé. Futurelivraison distincte next-host, marqueur recette contrôlé côtépasserelle. Aucun gainM5 encore mesuré ni testGPUréel possible surrunner.
+
+### 15/11/2026 — contrôles publics moteur réussis, assemblage en cours
+
+137 tests pipeline locaux réussis. Run public 43745313604 SUCCESS : 929 checks CPU propriétaire/pins/vues/fences, 66 checks pipelines en attente, 119 checks cadence, compilation des fixtures GPU profondeur/résidence/RTdead/MetalFX, compilation et lien hôte iOS réussis. Les fixtures GPU ne sont pas exécutées sur runner ; aucun résultat M5 annoncé.
+
+Dernier correctif de test uniquement : lien de hle_lifecycle.c dans t_pso_archive, comme dans le changement amont ; diagnostics CI élargis. Recette finale af41df1c36c882b26d72bc137735bfb0847f98191efb33934e3383cc11c077af, chaîne d24 inchangée. Contrôle complet reconstruction/réception/assemblage public run 43746331449 en cours sur 4107c2e. Passerelle neutre synchronisée avec le manifeste final. Document détaillé docs/OOT2-NEXT-HOST-2026-11-15.md. Pas de build privé lancé à cette étape.
+
+### 15/11/2026 — validation complète réussie et run privé lancé
+
+Run public final **43747064343 SUCCESS**, code d90b4950f1ecf9668455545899e9640e407a9c96. Export R/M et archives iOS, réutilisation sans recompilation, 918 checks refresh CPU, 66 checks pending, 61 checks profondeur/stencil ; fixtures complémentaires compilées. Reconstruction hôte iOS réelle réussie ; kit synthétique avec delta NDSR 1→2, empaquetage, réception via passerelle de production et assemblage RomFS vérifiés, CRC et ressources conservées. Le test synthétique exige maintenant sa propre table, sans la remplacer par une table de remplissage ZIP. Défaut limité au test corrigé ; kit privé réel déjà contrôlé 22→61. Preuves : resultats/oot2-next-full-fixture-43747064343.log et oot2-next-host-validation-20261115.json.
+
+Build privé **43747472766** lancé en mode build sur la branche expérimentale, code **d90b4950f1ecf9668455545899e9640e407a9c96** : https://github.com/Domessy/ffr-ipados-build/actions/runs/43747472766. Job ios-aot confirmé in_progress, non ignoré. Ledger resultats/oot2-next-host-run-43747472766.json. Aucun succès de livraison ou résultat M5 encore annoncé. Réutilisation des caches d24 ; ni NUP ni traduction shaders. Reconstruction hôte sur runner macOS, assemblage final sur CachyOS. Sortie distincte prévue : ZeldaOcarinaOfTime-ipad-v8-next-host-livecontainer.ipa. PR91 reste draft, non fusionnée.
+
+### 16/11/2026 — audit des nouveautés, sans nouveau run
+
+Run 43747472766 terminé SUCCESS ; IPA next-host présente (34 537 196 986 octets), rapport d’assemblage présent. Cet audit ne remplace pas la relecture complète CRC/SHA de livraison ni le test M5. Nouvel amont 87422462, chaîne 9eecb8412308, 63 commits depuis l’audit précédent. Discussion : un nouveau corps de message 19650282 (M2 Max, handheld/MetalFX/hold off), pas de nouveau correctif prêt à copier issu de ce seul retour.
+
+Audit détaillé docs/OOT2-UPSTREAM-AUDIT-2026-11-16.md. Priorités proposées : 13c35e90 (Finalize du pool libère aussi les entrées vivantes/ghost/packaged/vues ; ancien heap d’ombres 300 Mo), 83a74d7d (version officielle résidence couvrant sets snapshots/couche encore attachés à la queue dans notre port initial), 75758b94 (captures concurrentes d’une même fonction évitées). Compléments c3afe786 lazy clears, 2acc593b index des grandes écritures, 0de2ac2e occlusion. Ports manuels et tests requis ; aucune promesse de gain M5.
+
+Cinématiques af286190+063fd073 demandent modification vérifiée du main invité et nouveau kit ; une simple recette hôte ne les applique pas. Nouvelle chaîne/raw noinline/MSL3.2/sorties typées exige de vraies bibliothèques refaites, hors simple run hôte. 120 FPS iOS non pertinent au profil OOT60 ; optimisations packing Mac ne suppriment pas nos transferts. Tests à blanc sans mutation natifs, aucune compilation ni nouveau run. Captures resultats/*audit-20261116.json et oot2-integration-feasibility-20261116.json.
+
+### 16/11/2026 — intégration v9 avec véritable nouvelle chaîne
+
+Utilisateur : intégrer les correctifs ET optimisations du traducteur, puis lancer. Branche experimental/oot2-v9-chain-20261116, PR92 draft. Base officielle 87422462, chaîne 9eecb8412308, ancien empilement d24 non réappliqué. Nouveaux fixes pool Finalize/résidence finale/capture claims/clears/index/occlusion inclus upstream ; traducteur raw-noinline/MSL3.2/LDC/typed outputs réellement utilisé. Exporteur complet R/M adapté à la nouvelle base, génération des archives après nouvelle traduction ; sortie v9 distincte. NUP à transférer pour cette migration complète, cache Metal existant réutilisé et checkpoints conservés. Defaults guestfile/recycle/tier1/hold off préservés ; Documents prioritaire.
+
+142 tests locaux et 119 checks cadence réussis. Syntaxe des blocs de workflow vérifiée. CI publique 43928096813 arrêtée avant transfert privé pour argument manquant --check-tools dans le wrapper, corrigé ff5c946 ; contrôle complet 43928334216 en cours. Aucun build privé lancé à ce stade. Limites GPU/cinq jeux/M5 explicites. Recette et protocole docs/OOT2-V9-TRANSLATOR-MIGRATION-2026-11-16.md ; preuve resultats/oot2-v9-integration-20261116.json.
+
+### 16/11/2026 — run v9 lancé avec validation publique bloquante
+
+**Run 43930899728**, https://github.com/Domessy/ffr-ipados-build/actions/runs/43930899728, code8197d48d349f0b19e8d6f0e00b3579c34cf4a644, branche experimental/oot2-v9-chain-20261116, modebuild, local-bundle, cachemetal-snapshot. Job confirmé in_progress. Contrôles publics complets intégrés AVANT Tailscale/transferts privés : traducteur verrouillé et tests MSL/barrières/LDC/typed, lien iOS synthétique, CPU propriétaire/index/cadence, archives R/M réelles synthétiques et réutilisation. Aucun succès de ces étapes Mac n’est encore annoncé à ce stade.
+
+143 tests locaux, dont réception/assemblage RomFS v9 avec CRC propre ; 33 tests statiques supplémentaires réussis (1 ignoré sans Metal). Analyse impact via usage.py : 4 affected/180unknown ; wrapper regress.py impact bloqué sur libproc.dylib Linux, pas une régression GPU effectuée. Passerelle neutre v9 synchronisée et route local-ready vérifiée, RomFS26 247 576 430octets. Nouveau log et sorties v9 séparés. NUP requis pour la migration réelle, checkpoints shader conservés. PR92 draft. Ledger resultats/oot2-v9-run-43930899728.json etoot2-v9-integration-20261116.json.
+
+CI publique séparée43928774631 restée queued sansjob ; annulations normale/forcée refusées par GitHub avec états contradictoires, aucun transfert privé possible sur cette CI. Le run complet inclut désormais tous les contrôles bloquants pour ne pas dépendre de cette file. Fichier détaillé docs/OOT2-V9-TRANSLATOR-MIGRATION-2026-11-16.md. Aucun résultat de livraison ni gainM5 encore validé.
+
+## Failed run 43930899728: exporter identity adaptation
+
+Run failed in public synthetic preflight, before Tailscale, NUP/cache transfer or game shader compilation. The official runtime now tags MTLLibrary by content digest; the custom metadata exporter incorrectly consumed that tag as a resolvable metallib filename. Strict path validation rejected the resulting digest.
+
+The v9 overlay now records an independent tool-only relative library source path for both loose and packed-image loads. Runtime digest identity and normal application behavior are preserved. No validator was loosened. Public regression exercises identical library bytes under several shader names, export from loose files and a packed image, resolving every emitted filename to the original bytes, and complete offline archive reuse. Local 143 tests pass; overlay applies to fresh upstream 87422462 and chain remains 9eecb8412308. macOS validation pending; no iPad behavior claim.
+
+## Validated fix and full build relaunch
+
+Public macOS validation **43938199620** succeeded on commit **314b8363212eebf878c561f30097b2defa98d2f9**: 143 pipeline tests, 47 locked-translator/Metal tests, production iOS compile/link, native CPU checks, real iOS/g17g render/mesh and specialized compute archive compilation/reuse. Loose and packed-image content-alias fixtures resolve real metallib paths; R=5, M=2, classified device-depth=2, failed=0. No GPU execution or M5 outcome claimed.
+
+Corrected overlay SHA-256: `7ad87e9bafbcc4f85e2fdba6fdc1a02ecea7f3f67582e7b9e8318cd6c583c24f`. Operational independent CachyOS gateway manifest updated atomically; fixed v9 readiness route succeeds. Existing NUP, shaders and v8 IPAs preserved.
+
+Full run **43939145417** dispatched with this validated code, build/ipad-v9/local-bundle/metal-snapshot: https://github.com/Domessy/ffr-ipados-build/actions/runs/43939145417 . The workflow retains the same mandatory public gates before private transfer. Full game build and iPad test remain pending. PR92 remains draft. Public validation proof: https://github.com/Domessy/ffr-ipados-build/actions/runs/43938199620 ; public log saved privately in resultats/oot2-v9-public-43938199620.log.
+
+## Relance du 17 novembre 2026
+
+À la demande de l’utilisateur, relance **43993999907** sur commit **40cb4cf91c1928cb92bc0ec73d8a08cf7a9ac0fd**, branche experimental/oot2-v9-chain-20261116, build/ipad-v9/local-bundle/metal-snapshot. L’ancien run 43939145417 est annulé pendant la compilation (dernier progrès 28 768/42 848, 67 %), pas un succès ni une nouvelle IPA.
+
+Inventaire compilé local : **417 052 entrées, 32 078 528 079 octets**, contre 362 211 entrées dans l’ancienne archive de transfert. Régénération du snapshot en cours avant restauration, afin d’inclure les checkpoints du run annulé. Cache source et conflits conservés. Même chaîne réelle **9eecb8412308**, même code et options ; les bibliothèques compilées restent indexées par contenu et compilateur, sans renommage d’anciens shaders vers une nouvelle chaîne. Les traductions et index de reprise v8 ne sont pas injectés dans v9. Le contrôle du manifeste de passerelle et la route locale v9 réussissent. La validation Mac préalable 43938199620 reste applicable (modification documentaire seulement depuis le code testé).
+
+Run : https://github.com/Domessy/ffr-ipados-build/actions/runs/43993999907 . Reprise effective des shaders sur le runner à confirmer après restauration ; ne pas confondre le progrès atteint avec le dernier checkpoint sauvegardé.
+
+Snapshot actualisé et publié : **417 052 entrées**, **412 943 blobs**, 32 078 528 079 octets sources ; SQLite 33 331 265 536 octets ; transfert compressé **17 968 407 197 octets (16,73 Gio)**. Empreinte d’inventaire `c8681ff5fbd677819aa99052f13029824ab5ebe3b537afe98588ee081a7abf79`. Construction SQLite/quick_check et compression terminées sans erreur. Route SSH fixe confirmée sur ce nouveau snapshot avant restauration. Le run est en installation/validation nxnative ; le transfert effectif reste à terminer automatiquement. Preuve locale : resultats/oot2-v9-relaunch-cache-20261117.json.
+
+## Point du 17 novembre, 06 h 33 (Paris) — run 43993999907
+
+Run actif, aucune étape en échec. Cache Metal restauré et validé en 1 h 36 min 57 s ; NUP transféré en 1 h 53 min 29 s. Compilation démarrée à 05 h 52 Paris. Dernier diagnostic privé sauvegardé à 06 h 32 : phase 5/7 shaders iOS, **24 731 / 42 848 (58 %)**, estimation native ~25 min pour cette phase seulement. Le compteur « 42 848 not cached » signifie que le snapshot Metal ne restaure pas le cache de traductions/index : ne pas annoncer une reprise directe à 67 % ni un taux de hits Metal non mesuré. Les bibliothèques compilées peuvent être réutilisées par leur clé, mais cette sortie ne quantifie pas ces hits.
+
+Temps limite du job : ~07 h 59 Paris (345 min après 02 h 14) ; ~86 min disponibles au point de contrôle. Restent fin des shaders, compilation/assemblage hôte, préchauffage complet des archives v9 et rapatriement/assemblage local. Fin dans le budget encore incertaine ; aucune ETA globale fiable. Aucune annulation ou modification du run demandée ni effectuée.
+
+## Timeout 43993999907 et reprise exacte v9 — 17 novembre 2026
+
+Run annulé par la limite du job : 345 minutes (01:14:16–06:59:51 UTC). La compilation de l’IPA **a réussi à 06:53:06 UTC** ; kit v9 privé rapatrié (54 373 453 octets). Préparation native réelle : **R=2691, M=164, passes depth classifiées=13, échec=0**, puis **12/12** groupes R/M compilés. Arrêt durant AOT bases/compute à ~150 s ; aucune IPA finale rapatriée. Ces archives R/M et le slim étaient sur le runner éphémère et ne sont pas considérés récupérés. Les shaders et le kit locaux sont conservés.
+
+Cause opérationnelle : 3 h 30 de transferts, puis retraitement des traductions car le snapshot Metal seul ne contient pas leurs index. Correction : route **resume-v9** indépendante de v8, vue par liens durs sélectionnant uniquement les index CODE_FP **da13969b5e94fb5c63625b3deadc1ce5ddf41adffc521b588dfe2d8747e9fd38**, issus des checkpoints v9 ; **42 848 index**, **247 591 fichiers**, 9 641 800 764 octets logiques, SQLite 9 771 204 608 octets, **2 389 805 212 octets compressés (2,23 Gio)** au lieu de 17 968 407 197 (16,73 Gio, réduction ~87 %). Pas de copie d’anciennes chaînes sous une nouvelle identité. Sources, conflits et caches v8 préservés. Choix du même Python 3.15 ; garde d’empreinte avant tout transfert.
+
+Ajout d’un checkpoint privé de l’IPA compilée **avant** les archives. Validation ZIP/CRC, bundle, ARM64, tables, chaîne unique v9 ; stockage distinct `ZeldaOcarinaOfTime-v9-unwarmed-checkpoint.ipa`, sans validation fullwarm ni assemblage final revendiqué. Le validateur final strict reste obligatoire. Cela permet une reprise future après compilation si les archives dépassent le budget. Le NUP doit encore être transféré pour cette relance (~1 h 53 au débit précédent) ; il ne faut pas annoncer un chemin sans NUP déjà opérationnel.
+
+147 tests locaux réussis, incluant sélection de l’index compatible parmi les conflits sans écraser l’original, routage v9 distinct, rejet d’un mauvais host/ancienne chaîne et sauvegarde séparée d’un checkpoint sans annoncer une livraison finale. Syntaxe des scripts des trois workflows vérifiée. Validation Mac/Python 3.15 et hits effectifs de reprise encore à confirmer. Pas de nouvelle compilation native ni de changement de shader requis par cette correction du workflow.
+
+### Validation et relance corrigée
+
+Validation Mac **44043422421 : succès**, code **576071e**. Empreinte réelle Python 3.15 **da13969b5e94fb5c63625b3deadc1ce5ddf41adffc521b588dfe2d8747e9fd38** confirmée, 147 tests pipeline + 47 tests traducteur/Metal, compilation/lien iOS, checks CPU et archives iOS render/mesh/compute avec réutilisation synthétique réussis. Validation locale du kit sauvegardé : empreintes des 56 fichiers et chaîne v9 correctes.
+
+**Nouveau run 44044285061** lancé sur ce code, build/ipad-v9/local-bundle/**resume-v9** : https://github.com/Domessy/ffr-ipados-build/actions/runs/44044285061 . Route forcée opérationnelle confirmée : 2 389 805 212 octets compressés, 9 771 204 608 octets SQLite, 247 591 entrées. Premier contrôle du run demandé ; fin de restauration, taux réel des hits, nouvel export checkpoint et livraison complète restent à constater. Pas de garantie de durée finale ni de gain M5 mesuré. Preuves : resultats/oot2-v9-recovery-20261117.json, oot2-v9-public-44043422421.log, oot2-v9-run-44044285061.json. PR92 reste expérimentale/draft.
+
+## Run 44044285061 : délai au rapatriement, récupération sans NUP
+
+Run annulé à la limite de 345 min (08:09:12–13:54:40 UTC). La reprise exacte a fonctionné : **42 848/42 848 shaders depuis le cache**, mais la finition iOS a encore pris 1 h 36. IPA compilée à 12:26:51 UTC, archives complètes réellement créées à 13:42:17 UTC (dont base/compute ~75 min). Transfert final interrompu après 12 min. Fichier privé reçu incomplet : **3 038 216 192 octets**, sans répertoire central ZIP ; ne pas installer.
+
+Erreur reconnue du correctif précédent : la route checkpoint était dans l’allowlist mais absente de la délégation v9 du dispatcher principal ; sa chute dans le dispatcher retournait 0 sans action. L’étape de 2 s a donc faussement déclaré une sauvegarde. Correctif : délégation depuis l’unique table V9_ROUTES, rejet 126 des commandes déclarées sans implémentation, accusé de réception obligatoire avec taille exacte. Test de bout en bout via le vrai dispatcher, au lieu du module enfant seul.
+
+Récupération locale vérifiée du transfert : toutes les **36 entrées de l’application** précédaient la grosse archive AOT tronquée, dont l’image shaders v9 complète de 5 050 455 626 octets, l’exécutable ARM64 et les tables/ressources. Décompression et CRC de chaque entrée validés ; octets compressés conservés exactement ; répertoire central reconstruit, archive incomplète exclue. L’original partiel est préservé. Checkpoint reconstruit **2 844 165 412 octets**, SHA256 **ad35ca6a65d16bd13da459d071841be6dc4c5eb5a290a275729a092e90787f60** ; chaîne 9eecb8412308. Fichier distinct `ZeldaOcarinaOfTime-v9-unwarmed-checkpoint.ipa` : intermédiaire, pas encore livraison fullwarm. Preuves `v9-recovered-checkpoint.json` et `v9-checkpoint.json`.
+
+Nouveau mode **finish** : transfère uniquement ce checkpoint via route fixe, contrôle SHA256 et disque, refait les archives iPad puis rapatrie l’IPA pour assemblage local. Transfert NUP, cache shaders, compilation du jeu et reconstitution du moteur explicitement sautés. Moteur et bibliothèques du jeu réutilisés à l’identique. Le préchauffage doit être refait car son archive n’est pas complète dans les octets reçus. 152 tests locaux passent, dont ZIP64 récupéré avec octets identiques, rejet CRC/chaîne erronés, vraie délégation write/info/read checkpoint et rejet d’une commande orpheline. Syntaxe des deux workflows vérifiée. Validation native du précédent run reste applicable : pas de nouvelle modification moteur/shader. Nouveau lancement à consigner ci-dessous.
+
+### Relance finale sans NUP
+
+**Run 44104588970**, code **2a52d04**, mode **finish**, ipad-v9/local-bundle : https://github.com/Domessy/ffr-ipados-build/actions/runs/44104588970 . Route déployée info/read vérifiée sur le vrai checkpoint : SHA256 transmis identique à **ad35ca6a65d16bd13da459d071841be6dc4c5eb5a290a275729a092e90787f60**. Fin de transfert checkpoint, archives refaites et livraison finale encore à confirmer. Source partielle conservée ; ne pas installer le fichier upload tronqué ni le checkpoint intermédiaire. Preuve `resultats/oot2-v9-finish-recovery-20261117.json`. Seules les validations des 152 tests I/O et de routage ont été refaites localement ; code moteur/shaders inchangé depuis la validation Mac et la compilation complète réussies du run précédent. Les contrôles publics obligatoires du workflow restent actifs.
+
+### Contrôle run finish — 17 novembre, 16 h 44 Paris
+
+44104588970 toujours actif, aucune étape en échec. Préparation/contrôles publics réussis. Le checkpoint compilé a été transféré et son SHA256 vérifié avec succès en **15 min 52 s**, étape terminée à 15 h 58 min 31 s Paris. Les étapes NUP, cache shaders et compilation du jeu sont bien **skipped**, conformément au mode finish. Archives iPad en cours depuis ~45 min ; le détail des lots en direct n’a pas été récupéré par ce contrôle API. Rapatriement et assemblage final encore en attente. Budget : échéance théorique ~21 h 19 Paris, soit ~4 h 35 restantes au contrôle ; durée globale non garantie. Checkpoint local et original tronqué préservés. Aucun nouveau run lancé ni modification du run actif.
+
+## Livraison v9 complète vérifiée — 17 novembre 2026
+
+**Run 44104588970 : SUCCESS**, 14:34:30–16:37:07 UTC (15:34:30–17:37:07 Paris), **2 h 02 min 37 s**. Le mode finish a bien sauté NUP/cache/recompilation du jeu ; checkpoint repris, archives iOS refaites et retour/assemblage local réussis.
+
+IPA à importer dans LiveContainer : **resultats/ZeldaOcarinaOfTime-ipad-v9-fullwarm-livecontainer.ipa**. **33 673 471 619 octets** (33,67 Go), SHA256 **24697f81d7fe9e677932d19cb61d2e4b0888b979cb27e163226740aafe54bb8c**. L’IPA slim et le checkpoint intermédiaire ne constituent pas cette livraison. `DM_GUEST_FILE=1` confirmé dans dm/env.txt ; pas d’ajout manuel nécessaire. Aucun changement d’appareil ni signature effectué par cet audit.
+
+Vérification indépendante finale : en-têtes locaux/centraux ZIP et ZIP64 ; toutes les entrées décompressées et CRC vérifiés ; tailles/CRC des ressources compilées identiques au slim ; hachage ARM64 et des 12 archives R/M conformes au rapport ; provenance officielle 87422462, chaîne **9eecb8412308**, recette native inchangée ; SHA256 du RomFS embarqué comparé à l’original **872de47b913bb97890880e9f17dccedc4144953a258e9a6aecf04c379427a669** ; SHA256 de l’IPA complète calculé après publication. Preuve détaillée : **resultats/oot2-v9-delivery-verified-20261117.json** ; log succès **oot2-v9-success-44104588970.log**.
+
+Couverture : 2691 lignes R (2678 archivées, 13 passes depth explicitement laissées au device car fragment requis par Metal 4), 164 lignes M archivées, 12 groupes, 0 échec, 0 clé périmée. Archive de base/compute également incluse. Ne pas promettre une préparation nulle : ouvrir et utiliser réellement les archives sur M5 reste à constater. Aucun résultat de FPS, mémoire, stabilité ou rendu M5 encore mesuré pour cette IPA. PR92 reste draft/expérimentale dans l’attente du test appareil.
+
+Protocole iPad : conserver les sauvegardes, importer uniquement l’IPA complète ci-dessus. Reprendre la même sauvegarde et les mêmes options que la référence, Metal 4 pipelines activé. Mesurer durée de préparation au premier et au deuxième lancement ; trois chargements de sauvegarde, parcours Kokiri 10 min puis transition de zone. Noter scintillements des feuilles/globaux, surfaces brillantes/manquantes, lignes, fréquence et durée des chutes de FPS, crash éventuel et heure précise ; fournir JetsamEvent si iPadOS tue l’app. Une comparaison à température et réglages similaires est nécessaire avant de conclure au gain.
+
+## Audit amont post-livraison v9 — 17 novembre
+
+Main vérifié `e4b0d9b75d39c41c10fdcfec2f0b070df496d7e5` : 76 commits depuis 87422462, chaîne a9bfaeb9fa8c. Nouveautés : préchauffage officiellement intégré aux IPA, profil R 2691→7138 et C324→1043, lookups/persistance de demandes, tables de pools et arènes GPU, ordre des uploads de textures, robustesse archives et récupération VideoToolbox. Mesures majoritairement Mac ; bénéfice M5 non établi. Audit détaillé : docs/OOT2-UPSTREAM-AUDIT-2026-11-17.md. Pas de modification du build livré ni de nouveau run lancé pour ce contrôle. Migration complète = nouvelle chaîne réelle et reconstruction de shaders ; les backports hôte sont une piste distincte à vérifier.
+
+## Préparation v10 complète autorisée
+
+# OOT2 v10 — complete official upgrade, 2026-11-17
+
+User authorized integrating all audited changes and launching. Experimental branch `experimental/oot2-v10-complete-upstream-20261117`. Exact full upstream revision **e4b0d9b75d39c41c10fdcfec2f0b070df496d7e5**, actual chain **a9bfaeb9fa8c**, all 76 commits since delivered v9. No cherry-picked subset and no old renderer/translator overlay. This includes official IPA R/M packaging, lookup/demand fixes, arena/pool optimizations, texture-copy ordering, archive-death recovery, VideoToolbox recovery and all translator/metadata fixes audited. Local adaptations are the guarded runner-copy NUP release after successful extraction and a separately compiled OOT2_FULLWARM_TOOL metadata exporter. Without that tool flag the setters/library paths retain their upstream behavior; no renderer or translator fix is reverted. Original NUP untouched. iPad defaults retained (guest-file memory, recycling, tier1, hold off).
+
+The official GPU-executed prebuild tool cannot run on this runner: public run 44169157033 explicitly reported Apple Paravirtual device without Metal 4. It stopped before private transfers. The v9 metadata exporter is rebased onto the complete v10 native descriptor constructors, reading genuine new-chain iOS libraries, without GPU pipeline creation. Native arch_key/arch_keys_write now generate complete content indexes for those exact descriptors; metal-tt builds the iOS/g17g archives. No Mac compiled archive is copied. Exact expanded seeds required: S16818/C1043/R7138/M164. Strict wrapper rejects missing prewarm output, wrong chain or profile, omitted pipelines, incomplete/missing DMPSOIX2 indexes, modified archive/host hashes and unexpected ZIP paths. Receipt independently verifies source/recipe/host and every pipeline resource before original RomFS assembly. No FPS/Jetsam benefit claimed until M5 testing.
+
+Two independent 345-minute jobs: build→verified durable v10 checkpoint, then a fresh runner automatically restores it and creates iOS/g17g archives from native descriptors and final delivery. An explicit finish mode can retry only the second job. This prevents input transfers and game shader builds consuming the archive/delivery job's budget. New-chain build starts with a fresh runner CAS instead of spending ~100min transferring old compiled Metal entries with uncertain hits. Original v9 IPA and all CachyOS caches/conflicts retained; new CAS entries checkpoint into immutable storage. First cold translation may still require multiple runs if the compile budget is reached; checkpoint retention and output integrity are enforced rather than claiming success without an IPA.
+
+Local validation: actual clean source preparation/chain, 161 OOT2 pipeline tests (401 security tests in full discovery), shell syntax and all workflow input references parsed and checked. New fixtures reject v9 libraries, wrong archive hashes and incomplete official indexes, and exercise v10 checkpoint delegation through the top gateway while preserving v9. Public Mac validation before private launch must run locked translator/Metal tests (raw mesh, SHFL, FTZ, ordered not-equal), official offline-tool tests, the metadata-only native R/M exporter with function constants and depth-only classification, real iOS/g17g render/mesh compilation/cache reuse, independent-process native index stability and production iOS compile/link. GPU prewarm/pool/arena/demand fixtures are compiled but cannot execute on the virtual GPU. Mac gameplay regression on five titles and M5 tests unavailable in CachyOS; public fixtures are not game runtime validation. Official upstream measurements are reference evidence only.
+
+Operational artifacts: OOT2HostKit-v10.tar.zst, ZeldaOcarinaOfTime-v10-unwarmed-checkpoint.ipa, ZeldaOcarinaOfTime-v10-slim.ipa, ZeldaOcarinaOfTime-ipad-v10-fullwarm-livecontainer.ipa, ipad-v10-local-bundle-result.json, oot2-v10-build.log and oot2-v10-archives.log. Gateway routes are fixed and version-scoped; v9 checkpoints and delivery paths unchanged. Native source pins and SHA identities are in security/oot2_ipad_v10_manifest.json. No signing/installing/device changes.
+
+Public run 44170552808 at code c5ba832 passed the corrected runner path, including native indexes. Earlier metadata-only validation 44170114073 also passed. Private archive logs now survive failure and are synchronized; public progress exposes only elapsed time, log bytes and archive counts.
+
+### Lancement v10 validé — 17 novembre 2026, 21 h 40 Paris
+
+Contrôle public **44170552808 : SUCCESS** : moteur Mac complet, tests du traducteur verrouillé, compilation des fixtures GPU, export natif R/M sur métadonnées, vrais shaders/archives iOS g17g, réutilisation du cache, index natifs stables entre deux processus et compilation/édition de liens iOS de production. Les fixtures GPU ne sont pas exécutées sur le GPU virtuel. 161 tests OOT2 et 401 tests de sécurité locaux passent. La validation native est sur c5ba832 ; les commits suivants renforcent le contrôle du nombre d’entrées indexées, le suivi numérique privé et la documentation, sans modifier le patch natif ni le traducteur.
+
+**Build privé lancé : [44171805012](https://github.com/Domessy/ffr-ipados-build/actions/runs/44171805012)**, code **b8f9d918ca7b638b4d80753740a597e3025b6e86**, build/ipad-v10/local-bundle. Les mêmes contrôles publics restent obligatoires dans chaque job avant transfert privé. Deux jobs automatiques de 345 min : jeu → checkpoint compilé sauvegardé avec accusé de réception vérifié, puis archives iPad → transfert → assemblage RomFS original sur CachyOS. Le second job est relançable seul en mode finish. Première migration vers la chaîne a9bfaeb9fa8c : NUP nécessaire une fois et nouveaux shaders à reconstruire ; cache CAS initial vierge pour éviter un transfert ancien long sans hits garantis. Les nouvelles entrées sont sauvegardées périodiquement ; si la limite du premier job est atteinte, préparer un snapshot de reprise v10 exact avant de relancer (l’initialisation vierge n’est pas une reprise automatique). Archives R/M : pourcentage et GiB visibles, logs détaillés privés rapatriés même à l’échec.
+
+PR93 demeure draft ; livraison v9 et caches d’origine préservés. Ni nouvelle IPA livrée ni gain FPS/mémoire M5 établis à ce stade. Preuves : resultats/oot2-v10-launch-20261117.json et oot2-v10-public-44170552808.log. Test appareil après livraison : mêmes options/Metal4, deux démarrages chronométrés, trois chargements de sauvegarde, 10 min Kokiri puis transition ; noter FPS et durée des chutes, scintillements, textures, crash/heure et JetsamEvent éventuel.
+
+### Run actif corrigé — 17 novembre, 21 h 42 Paris
+
+**Run de référence actif : [44172069474](https://github.com/Domessy/ffr-ipados-build/actions/runs/44172069474)**, commit **3a7802e8af0e20c866dd559151ba00ba2707085a**. Les tests du démarrage et le contrôle des secrets réseau sont **success** ; sélection/nettoyage Xcode en cours au contrôle. Les étapes publiques natives puis transferts/compilation privée restent à terminer.
+
+Le premier dispatch 44171805012 s’est arrêté après 14 s, avant réseau privé/NUP : quatre fixtures synthétiques anciennes héritaient de OOT2_RUNTIME_VARIANT=ipad-v10 défini au niveau du job, donc leur identité v4 était rejetée. Correction de l’isolation des tests, ajout d’une collecte buildkit réellement v10 ; workflow de contrôle public aligné sur l’environnement du job. **162 tests OOT2 / 402 tests de sécurité passent dans l’environnement exact ipad-v10/local-bundle**. Aucun changement natif, de chaîne shader ou d’archives depuis la validation Mac/iOS réussie 44170552808. Preuve de lancement mise à jour : oot2-v10-launch-20261117.json. PR93 mise à jour. Ce run actif est celui à suivre ; ne pas relancer l’ancien dispatch échoué.
+
+## Livraison v10 complète vérifiée — 18 novembre 2026
+
+**Run 44172069474 : SUCCESS**, du 17 novembre 21:42 au 18 novembre 05:19 (Paris), environ **7 h 37**. Les deux jobs ont terminé : build 5 h 32 min, finish 2 h 04 min. NUP transféré une seule fois (~1 h 48), jeu/shaders compilés en ~3 h 29 ; checkpoint sauvegardé avec accusé de réception puis repris sur le second runner en 9 min 31 s. Archives iPad et validation en 1 h 25 min 31 s ; retour et assemblage en 21 min 58 s. Pas de timeout ni relance de la compilation du jeu dans finish.
+
+IPA complète à importer dans LiveContainer : **/home/syssy/portage-ipados/oot-switch2/resultats/ZeldaOcarinaOfTime-ipad-v10-fullwarm-livecontainer.ipa**. **34233714628 octets**, soit 34,23 Go (31,88 Gio). SHA256 **9bfb34394b5e8bc4ff29f15b690703f5ef04a606e781460c228d546193543ae7**. Ne pas importer le slim ni le checkpoint intermédiaire. `DM_GUEST_FILE=1` présent dans dm/env.txt ; defaults RT_RECYCLE=1, GFX_SCALE=1 et FPS_HOLD=off conservés. Des overrides Documents/env.txt existants peuvent les remplacer. Aucun nouvel ajout manuel de DM_GUEST_FILE nécessaire par défaut. Ancienne livraison v9 préservée, aucune installation/signature effectuée.
+
+Contrôle indépendant local après réception : provenance e4b0d9b75d39c41c10fdcfec2f0b070df496d7e5, chaîne **a9bfaeb9fa8c**, recette 03947600834c137d2d44638d5150b42927c15b5b2413993f100d54e49c1ee7b2, exécutable ARM64, ZIP/ZIP64 et chemins vérifiés ; toutes les entrées lues en entier avec contrôle CRC ; SHA256 du moteur et de toutes les ressources pipelines comparés au rapport ; ressources compilées identiques au slim en taille/CRC ; SHA256 du RomFS embarqué identique à l’original 872de47b913bb97890880e9f17dccedc4144953a258e9a6aecf04c379427a669 ; empreinte complète de l’IPA calculée. Preuve détaillée **resultats/oot2-v10-delivery-verified-20261118.json** ; log de succès **oot2-v10-success-44172069474.log**.
+
+Couverture : S16818/C1043/R7138/M164 ; **29 archives R/M**, **7125 lignes R et 164 lignes M archivées avec index DMPSOIX2 complets**, 13 passes depth laissées explicitement au device (Metal 4 requiert un fragment), 0 échec et 0 clé périmée. Base/compute incluse. Aucun résultat M5 de FPS, durée de préparation, mémoire/Jetsam, stabilité ou rendu encore mesuré pour v10 ; ne pas annoncer un gain acquis. PR93 reste draft dans l’attente du test appareil.
+
+Protocole iPad : sauvegarder la partie avant toute suppression d’ancienne app ; importer uniquement l’IPA complète ci-dessus. Garder mêmes options et même save que v9, Metal 4 pipelines activé. Chronométrer premier et second démarrage, puis trois chargements de sauvegarde, 10 min Kokiri et une transition de zone. Noter durée/fréquence des chutes de FPS, scintillements, textures brillantes/manquantes, lignes et crash éventuel (heure précise et JetsamEvent). L’ouverture des archives et leurs hits sur M5 restent à observer.
+
+## Audit amont post-livraison v10 — 18 novembre 2026
+
+Main vérifié `0b5fd6020093407af8bb5ad166e78e00bd2b7242` : **50 commits depuis v10 e4b0d9b7**, chaîne annoncée **03a3ac831bfb**. Nouveautés de la page OOT2 : moins de stores couleur masqués (55,4 Mio/frame M6, trafic GPU et non RAM résidente), promotion des buffers fragment read-only (mesures cut9p antérieures), contrôles de pools mémoire abrégés (8,05→7,85 ms M6), microphone Mac. Autres correctifs pertinents : préchauffage des stages mesh NVN2, cadence display link, coût CPU de résolution de textures, croissance des buffers de commandes et ordre/fusion de passes. Profil et listes OOT2 inchangés ; bibliothèque de nouvelle chaîne requise pour une migration complète. Gains M5 et résolution du hang GPU global non établis. Rapport détaillé avec les 50 commits et diff exact : **docs/OOT2-UPSTREAM-AUDIT-2026-11-18.md**. Aucun nouveau run ni modification d’IPA dans cet audit ; v10 livrée reste intacte et en attente du test appareil.
+
+## Implémentation v11 — 18 novembre 2026
+
+Migration complète des 50 commits audités vers **0b5fd6020093407af8bb5ad166e78e00bd2b7242**, chaîne **03a3ac831bfb** vérifiée après application de l’outil runner. Branche experimental/oot2-v11-complete-upstream-20261118, PR94 draft. Préparation, défauts, export préchauffage mesh normalisé et reçus/checkpoints/routes v11 isolés ; v10 intacte. Budget de compilation désormais calculé après le temps réel de transfert, réserve de sauvegarde 15min. **174 tests OOT2 / 414 sécurité PASS**, contrôles C pacing 13+92 PASS, réécriture x18 exécutée sous émulateur 4 tests PASS, vrai manifest normalisé R7138/M164 zéro invalide. Validation Mac/iOS publique **44383126199 en cours**, avant tout build privé du jeu. Rapport complet : docs/OOT2-V11-COMPLETE-UPSTREAM-2026-11-18.md. Pas encore d’IPA v11 et pas de mesure M5 ; ne pas confondre intégration/validation de compilation avec gain appareil.
+
+### Validation v11 terminée — 18 novembre, 20:53 Paris
+
+Contrôle public **44383126199 SUCCESS** : moteur Mac, suites traducteur, fixtures ciblées compilées/CPU exécutées, export R/M normalisé, vraies archives iOS/g17g et réutilisation, index stables, build iOS production. Patch natif/recette d’archives inchangés depuis le commit testé, identité des octets vérifiée ; contrôles de budget ajoutés au wrapper validés localement (174 OOT2/414 sécurité). PR94 et fichier docs/OOT2-V11-COMPLETE-UPSTREAM-2026-11-18.md à jour. **Prêt pour construction IPA v11 ; aucun build privé encore lancé.** Source0b5fd602, chaîne03a3ac831bfb, lancement futur sur branche experimental/oot2-v11-complete-upstream-20261118 avec build/ipad-v11/local-bundle. Toute bibliothèque v10 et la livraison complète v10 restent préservées. Preuves resultats/oot2-v11-implementation-20261118.json et oot2-v11-public-44383126199.log ; M5 et GPU gameplay encore non testés.
+
+## Lancement du build privé v11 — 18 novembre 2026
+
+Utilisateur : « Vas y ». **Run [44385904117](https://github.com/Domessy/ffr-ipados-build/actions/runs/44385904117)**, commit **f321004d038c0e4290488599f245640b1c0bda6d**, mode=build/runtime_variant=ipad-v11/ipa_layout=local-bundle, source **0b5fd6020093407af8bb5ad166e78e00bd2b7242**, chaîne **03a3ac831bfb**. Validation Mac/iOS précédente 44383126199 SUCCESS ; recette manifeste et modules déployés gateway identiques vérifiés avant dispatch. Readiness RomFS v11 PASS (26247576430 octets). Aucun autre build du même workflow actif au contrôle de départ.
+
+Deux jobs automatiques build → checkpoint compilé privé vérifié → finish archives iPad et livraison/assemblage CachyOS. NUP transféré pour la nouvelle chaîne, CAS de première construction vierge, sauvegardes périodiques et budget dynamique avec réserve de 15 min après le temps réel de transfert. La v10 livrée et tous ses caches/checkpoints restent préservés. Ne pas annoncer de nouvelle IPA disponible avant succès du second job et validation indépendante finale. Preuve **resultats/oot2-v11-launch-20261118.json** ; instantané run **oot2-v11-run-44385904117.json**. Gains M5 toujours à mesurer après livraison.
+
+## Échec du premier build privé — diagnostic
+
+Run 44385904117 terminé en échec le 18 novembre à 22:01:54 UTC. Validation publique, préflight disque et transfert NUP réussis. Arrêt à l’étape shader split, avant toute compilation de shader : le lecteur BAHS de 5df3dbe8 rejette désormais les descripteurs hors tableau binaire, mais les tables du profil OOT2 épinglé n’ont pas été régénérées. Le contrôle strict signale 3023 lignes propres au profil et 3022 au split dans shader_map.tsv. Cette différence ne prouve pas encore à elle seule que seule une clé est supprimée : comparaison complète des identités, faits et paires en cours sur CachyOS, depuis les originaux privés conservés. Ne pas désactiver le contrôle strict et ne pas rétablir l’ancien lecteur. Aucun checkpoint compilé v11 ni IPA v11 produit ; v10 préservée. Le contrôle public synthétique ne couvrait pas ce split réel : ajouter sa preuve locale avant relance.
+
+## Correction validée avant relance
+
+Split complet sur CachyOS depuis le RomFS/ExeFS originaux : **186583 fichiers, 42847 shaders**, aucune erreur de lecture. Le profil en déclarait 42848. Retrait de la seule clé publique ce0eba6c3584814d, repérée à BAHS@0x1b41cc hors du tableau valide (5894 candidats, 5893 enregistrements). Comparaison indépendante des anciens/nouveaux lecteurs sur le conteneur réel : les 5893 stages/contrôles/codes conservés sont identiques octet pour octet. Toutes les identités package/stage/source conservées sont identiques dans le split complet ; seuls les indices suivants du package sont renumérotés. Faits compute, shader_pairs, pso_pairs et pso_manifest restent inchangés.
+
+Préparateur : entrée et sortie shader_map épinglées SHA256, contrôle des quatre tables conservées et absence de référence à la clé retirée. Le packer conserve son nouveau lecteur et son contrôle strict des tables complètes. Préparation d’un checkout propre réussie, données du profil corrigé identiques au split réel. Contrôles ajoutés : mutation d’entrée/sortie, table préservée modifiée, référence résiduelle ; suite BAHS amont et classe SplitShaders amont dans le préflight Mac/iOS avant tout transfert. **417 tests pipeline / 177 OOT2 et 32 tests BAHS/chaîne réussis**. La suite incrémentale complète exécutée sur Linux a une erreur hors de cette correction : son test provisional_run tente le binaire nx_extract macOS (Exec format error) ; ne pas la compter comme entièrement réussie. Classe ciblée SplitShaders vérifiée séparément.
+
+Preuves privées conservées sous resultats : oot2-v11-profile-refresh-verified-20261118.json, script reproductible oot2-v11-profile-refresh-check.py, logs profile-fix-all-tests, bahs-chain-tests et strict-split-tests. Aucun shader extrait ni donnée de jeu ajouté au dépôt public : seule la transformation déterministe du profil public est publiée. Recette et helper déployés dans le gateway OOT2 indépendant ; readiness v11 et v10 réussies. La chaîne 03a3ac831bfb reste inchangée, le digest des inputs de profil change normalement. Caches v10 préservés ; toujours aucun résultat M5 v11.
+
+## Relance corrigée
+
+**Run [44409994833](https://github.com/Domessy/ffr-ipados-build/actions/runs/44409994833)** lancé le 18 novembre à 22:16:38 UTC, commit **2863190778416a9bf003521146b2411e081bf5c9**, mêmes inputs build/ipad-v11/local-bundle. Recette **223676a28e67942a8d954fb522037edf3ccd6dc7c4690a280c41250dcef38aae**, map corrigée **972f6e4a1118b274b430cddaa73b56234aee3a1e7eb9ee13bb876bbe74958333**. Un seul lancement accepté (API204 et run vérifié), aucun doublon. Tests pipeline et secrets réseau déjà réussis au premier contrôle, préparation Xcode en cours ; gates Mac/iOS puis transfert privé encore à venir. **23 tests SplitShaders réussis** en plus des 32 BAHS/chaîne. PR94 mise à jour et conservée draft. Preuve resultats/oot2-v11-profile-fix-run-44409994833.json. Pas encore de nouvelle IPA ni bénéfice appareil annoncé.
+
+## Pause à 98 % et reprise opérationnelle — 19 novembre 2026
+
+Run **44409994833** : tous les préflights Mac/iOS, le transfert NUP et le split corrigé réussis. Le wrapper s’est arrêté volontairement à **03:47:01 UTC** après son budget dynamique de 205 min (réserve de sauvegarde avant limite du job). Dernier progrès affiché 42112/42847 ; après arrêt gracieux et sauvegarde finale, **42166 shaders complets** ont été récupérés. Sortie **75**, pas d’erreur de traduction ni manque d’espace (environ 76 Go libres). Le job finish a été ignoré faute de checkpoint IPA compilé.
+
+Défaut du workflow : il annonçait une reprise mais initialisait toujours une CAS vide pour v11 ; la route de restauration n’avait pas encore été branchée. Corrigé : routes fixes oot2-resume-v11-info / oot2-read-resume-v11, rôle de transfert resume-v11, restauration obligatoire avant NUP. Vue séparée cache-resume-v11 sélectionnée parmi les index primaires et conflits par code_fp d86fbcf4ee2d72e94e03a9abcf62d1bb07d88ff7d56fe4a032280e17332f399a ; aucun original remplacé. Les 42166 réflexions iOS ont la chaîne 03a3ac831bfb. Chaque index possède ses sorties Mac/iOS complètes ; **681 index restent à produire**. La validation native de chaque digest reste active : aucun ancien shader renommé.
+
+Snapshot : 244181 entrées, 228906 blobs, **10845306880 octets SQLite**, **2621978916 octets compressés** (2,62 Go / 2,44 Gio), SHA256 **f69c80fdcab4d6a4312996d823d93f7ed06369f860a2ea41fefbd570c7a1ce36**. Cache source et anciens snapshots inchangés. Recette native 223676a28e67942a8d954fb522037edf3ccd6dc7c4690a280c41250dcef38aae conservée. Nouveau manifeste de reprise indépendant : source/chaîne/recette, inventaire exact et SHA obligatoires. Après téléchargement : décompression, intégrité SQLite et tous les blobs BLAKE2b, nombre et code_fp de chaque index, puis ouverture par shader_cache.py du nxnative épinglé. Préflight disque avant restauration et à nouveau après restauration avant NUP. Progression numérique %/Go du transfert et de la validation déjà fournie par les outils existants.
+
+Validation réelle locale : décompression et intégrité complètes, 42166 index reconnus ; outil natif Store ouvert : index42166/shader168664/variant33351. **421 tests pipeline réussis**, YAML et tous les blocs shell des deux workflows valides. Gateway déployé atomiquement. Aucune modification supplémentaire du moteur/traducteur ; les gates Mac/iOS déjà réussis seront réexécutés avant les transferts. Le NUP devra encore être transféré pour reconstruire le workspace éphémère ; ne pas annoncer sa suppression. Preuves resultats/oot2-v11-resume-verified-20261119.json, resume-staged et resume-snapshot ; log de l’échec conservé oot2-v11-build-44409994833.log. v10 et données privées préservées.
+
+## Relance avec cache restauré
+
+Run **[44467253078](https://github.com/Domessy/ffr-ipados-build/actions/runs/44467253078)**, lancement 2026-11-19T05:44:43Z, commit **45ee6df911e06c4e36fe327af67e5bc78879bd3a**. Même mode build / ipad-v11 / local-bundle. Un seul dispatch accepté HTTP204 et run confirmé ; aucun autre build actif au départ. Tests pipeline et réseau déjà réussis, préparation Xcode en cours au dernier contrôle. Étape explicite **Restore verified v11 shaders saved before the time limit** présente avant transfert NUP ; la restauration n’a pas encore tourné sur ce runner au moment de cette note. Ne pas annoncer 42166 hits mesurés sur le runner avant le log natif : leur intégrité et compatibilité de chaîne ont été vérifiées localement, chaque digest natif reste contrôlé au build. PR94 actualisée et draft conservée. Pas encore d’IPA v11 livrée. Preuve resultats/oot2-v11-resume-run-44467253078.json.
+
+## Point d’avancement — 19 novembre, job finish en cours
+
+Run **44467253078** : **build SUCCESS**, restauration v11 et compilation terminées. Log natif : **42847/42847 shaders prêts, dont 42166 depuis le cache**, 681 non cachés ; étape shaders 2 h 02 (le réemploi ne supprime pas tout le travail de reconstitution des sorties/variantes). App compilée, checkpoint reçu et contrôlé : **3100452673 octets**, SHA256 **337e8a467f59b3de736c9b6e5c2b237fcfc0be47286940abe8be6c9343aa630c**, chaîne03a3ac831bfb ; fullwarm_validated=false, ne pas installer comme livraison complète. Hostkit sauvegardé.
+
+**finish IN_PROGRESS** : préflight Mac/iOS à nouveau réussi, checkpoint restauré avec contrôle SHA sans NUP ni recompilation des shaders. Étape active : **Compile official expanded iPad archives and strictly validate output**. Prochaine étape automatique : livraison vérifiée et assemblage RomFS original sur CachyOS. Pas encore d’IPA finale disponible. Les logs du job actif ne sont pas encore téléchargeables via l’API (BlobNotFound), donc aucun pourcentage ni ETA d’archives affirmé. Instantané vérifiable : resultats/oot2-v11-progress-44467253078-20261119.json ; statut GitHub et log privé natif corroborent les nombres ci-dessus.
+
+## IPA v11 complète livrée et vérifiée — 19 novembre 2026
+
+**Run 44467253078 SUCCESS : build et finish réussis.** IPA finale **/home/syssy/portage-ipados/oot-switch2/resultats/ZeldaOcarinaOfTime-ipad-v11-fullwarm-livecontainer.ipa**, **34877127738 octets (34,88 Go / 32,48 Gio)**, SHA256 **d014940f180044d817dd0dfbde4252be0aabbe616c96b36133d1b2ed8f67e6bd**. Source officielle **0b5fd6020093407af8bb5ad166e78e00bd2b7242**, chaîne **03a3ac831bfb**, recette **223676a28e67942a8d954fb522037edf3ccd6dc7c4690a280c41250dcef38aae**. RomFS original inclus, **26247576430 octets**, SHA256 **872de47b913bb97890880e9f17dccedc4144953a258e9a6aecf04c379427a669**. Utiliser cette IPA fullwarm-livecontainer ; checkpoint et slim sont des intermédiaires.
+
+Contrôle indépendant terminé après réception : format ZIP/ZIP64 et chemins, CRC et SHA256 de chaque membre, provenance hôte/chaîne/recette, empreinte de chaque ressource pipeline, comparaison de tous les fichiers compilés avec la slim, intégrité du RomFS embarqué et SHA256 de l’IPA entière. Défauts intégrés vérifiés : DM_GUEST_FILE=1, DM_NVN_RT_RECYCLE=1, DM_GFX_SCALE=1, DM_FPS_HOLD=off ; Documents/env.txt reste prioritaire. Pas de signature ni changement appareil. Anciennes IPA conservées.
+
+Préchauffage : **29 archives iOS/g17g**, R7138 = **7125 archivés + 13 à créer sur appareil** (passes sans fragment non acceptées par le compilateur Metal4 hors appareil), **M164/164 archivés**, S16818/C1043 dans les listes, 0 tâche échouée, 0 clé périmée. Index natifs complets vérifiés. Le préchauffage hors appareil ne couvre donc pas les 13 passes de profondeur ; aucune promesse de zéro préparation ou zéro ralentissement. **Aucun test M5 de cette IPA encore reçu.**
+
+Preuves : **resultats/oot2-v11-delivery-verified-20261119.json**, script reproductible **verify_oot2_v11_delivery.py**, log **oot2-v11-delivery-verification-20261119.log**, état final **oot2-v11-complete-run-44467253078.json**. Rapport de livraison : docs/OOT2-V11-LIVRAISON-2026-11-19.md. PR94 reste draft jusqu’au retour M5.
+
+## Protocole iPad M5
+
+1. Importer ZeldaOcarinaOfTime-ipad-v11-fullwarm-livecontainer.ipa dans LiveContainer selon la procédure habituelle ; préserver la sauvegarde existante. Les fichiers slim/unwarmed-checkpoint ne sont pas la livraison complète.
+2. Garder les mêmes réglages que le test v10 pour comparer : Metal 4 pipelines activé, même mode console, même upscaling ; compteur FPS activé. Ne pas ajouter DM_GUEST_FILE : il est intégré, sauf surcharge dans Documents/env.txt.
+3. Relever la durée de préparation du premier lancement, charger la même sauvegarde et parcourir Kokiri pendant 20 minutes, puis entrer/sortir d’un bâtiment. Observer la porte brillante, les feuilles caméra immobile, les sols et les bandes verticales.
+4. Noter la fréquence et la durée des chutes FPS, ainsi que toute fermeture et son heure. En cas de fermeture, conserver Documents/log.txt et le JetsamEvent correspondant pour distinguer pression mémoire et crash du moteur.
+5. Répéter le même trajet après relance pour comparer premier lancement et caches chauds. Conserver v10 comme référence ; aucun gain FPS ou mémoire de v11 n’est encore mesuré sur M5.
+
+## Veille OOT2 — 19 novembre, après livraison v11
+
+Comparaison exacte v11 **0b5fd6020093407af8bb5ad166e78e00bd2b7242** → main **087faba98da29811e59e52658e1d51715258830e**, 51 commits. README OOT2 modifié par cinq commits après notre pin ; contenu net +3 lignes (un ajout Mac, deux entrées mémoire regroupant quatre correctifs). Aucune table ni patch du profil OOT2 modifié en amont : notre rafraîchissement BAHS vérifié reste nécessaire. **Aucun de ces nouveaux correctifs n’est dans l’IPA v11 déjà livrée.**
+
+Priorité mémoire : **943a6111** plafonne à 4 MiB la marge des heaps recyclés de grandes cibles (constat initial cible d’ombre296 MB / heap333 MB) ; **1d1c5b4a** remplit/efface les textures par bandes pour éviter que le tampon zéro partagé grossisse à64 MB, en s’appuyant sur celui de4 MiB. Ces deux corrections s’appliquent sans nouvelle option. **93c76c1c** ajoute DM_NVN_UPLOAD_IDLE_MS (défaut0), libère les buffers staging achevés après délai ; essai amont Mac2000 ms :192 MiB→0 au relevé30 s, allocations19→46 et temps GPU p50 semblable ; comparaison M5 iPad encore attendue. **31fdefeb** ajoute DM_NVN_UPLOAD_SRC_MB (défaut0), budget des sources zéro-copie par lot, testéà96 MiB ; une texture unique ou un gather sparse peut dépasser le budget. Les comparaisons mobiles isolées restent ouvertes : M5 iPad pour le staging au repos ; iPhone pour les heaps, le tampon zéro et le budget des sources. Ne pas annoncer leurs gains sur notre M5 ni conseiller ces options sur la v11 qui ne les implémente pas.
+
+Autre ajout page OOT2 **ac3fc4d7** : correction du double suffixe.img.img à l’empaquetage Mac, pas la cause d’un défaut de notre IPA. Hors page mais utiles aux prochains builds : **b989137a** compilation groupée des variantes vertex (gains de compilation froide mesurés sur BOTW/TOTK Mac, pas OOT2), et **c311523c** scans de réécriture abrégés (équivalence de sorties vérifiée sur d’autres jeux). Main annonce chaîne **d80be0f9fadd**, contre03a3ac831bfb livrée : une migration complète impose validation et reconstruction de la nouvelle chaîne, pas un renommage de caches. Les quatre correctifs mémoire ne changent pas eux-mêmes la chaîne shader ; possibilité de reconstruction du seul moteur à étudier/valider depuis le hostkit conservé. iOS4815cbbf améliore la copie des images changées en staging ; iOS3d8fc824 applique le choix HUD assez tôt. Aucun nouveau build lancé pour cette demande de veille.
+
+Preuves exactes : resultats/oot2-upstream-audit-20261119/{audit.json,oot2-readme.diff,oot2-readme-current.md,commits.txt}. Sources : commits amont cités, docs/reference/memory.md à087faba9. v11 livrée et ses caches conservés ; retour M5 encore absent.
+
+
+# OOT2 v12 — préparation du prochain run (19 novembre 2026)
+
+## État
+
+Branche **experimental/oot2-v12-complete-upstream-20261119**, depuis la v11 livrée. Source officielle figée **087faba98da29811e59e52658e1d51715258830e**, les 51 commits audités après v11 intégrés, chaîne recalculée **d80be0f9fadd**, recette **caafe78d258293a055ada7d6fa6a052883eefde61d4e2f9e46d1c3f872186965**. Migration complète, sans renommer les bibliothèques v11. IPA et caches v11 conservés. Aucun build privé du jeu lancé pour cette demande de préparation. Préparation terminée : contrôle Apple public **44593528018 SUCCESS**. PR95 draft prête pour le build privé, sans lancement de celui-ci.
+
+## Changements
+
+Quatre correctifs mémoire : marge des grandes cibles recyclées plafonnée à4 MiB, zéro-remplissage par bandes utilisant le tampon4 MiB, libération du staging terminé au repos, budget des sources zéro-copie par lot. Réglages expérimentaux intégrés : **DM_NVN_UPLOAD_IDLE_MS=2000**, **DM_NVN_UPLOAD_SRC_MB=96** ; comparaison M5 encore ouverte, remise à0 possible dans Documents/env.txt pour A/B. Valeurs retenues parmi les essais amont, pas un gain iPad affirmé. Défauts v11 conservés : DM_GUEST_FILE=1, RT_RECYCLE=1, GFX_SCALE=1, FPS_HOLD=off. Empreinte des défauts liée à la recette et contenu intégré contrôlé à la réception.
+
+Optimisations du traducteur/compilateur : variantes vertex groupées, noms d’entrée pull/vin lus dans la réflexion, scans de gardes abrégés, ainsi que les autres nouveautés main (staging iOS, HUD initial, correction d’adresses mesh, attentes relatives). Nouveau fixture du préchauffage force une conversion Short4 et une entrée pullmain distincte pour vérifier le parcours de noms d’entrée, en plus des constantes, des passes de profondeur, du fragment fusionné et des alias stage4/7. Exporteur uniquement sous OOT2_FULLWARM_TOOL ; comportement ordinaire de production conservé. Chaîne d80be0f9fadd réellement recalculée avant/après adaptation.
+
+## Workflow
+
+Chemin enregistré à dispatcher sur cette branche : **prebake-oot2-full-v8.yml**, copie identique **build-oot2-v12.yml**. Inputs mode=build/runtime_variant=ipad-v12/ipa_layout=local-bundle. Trois jobs : build → reprise éventuelle → finish. Seul le code75 du wrapper, après accusé d’un cache durable non vide, produit state=paused ; resume démarre sur un Mac frais et restaure automatiquement cette CAS. Une deuxième pause ou une vraie erreur échoue explicitement. finish s’ouvre uniquement après state=ready et checkpoint compilé accusé, ou sur mode=finish explicite. Les checkpoints et hostkits sont ignorés tant que la compilation est en pause.
+
+CAS et conflits dédiés **shader-cache-v12 / shader-cache-conflicts-v12**, route fixe de sauvegarde et restauration auto vide/présente. Aucun index ancien importé dans la nouvelle chaîne. Snapshot vivant vérifié par SHA256, taille, inventaire, intégrité SQLite et tous les blobs, complétude des sorties Mac/iOS et chaîne de chaque réflexion ; ouverture par Store natif avant NUP. Préflight disque après cache avant NUP. Budget dynamique345 min/job, réserve15 min et sauvegardes périodiques conservés. NUP encore requis pour chaque nouveau workspace Mac ; l’IPA complète et son RomFS restent assemblés sur CachyOS. Les optimisations de variantes réduisent du travail de compilation, gain total OOT2 non encore mesuré.
+
+## Validations locales
+
+Préparation d’une copie propre réussie. Split complet des originaux : **186583 fichiers /42847 shaders**, aucune erreur ; toutes les tables correspondent exactement au profil corrigé BAHS, même rafraîchissement public qu’en v11. **441 tests pipeline PASS** (dont pause durable, erreur non masquée, reprise unique, anciennes chaînes refusées, défauts empaquetés et workflow). **196 tests natifs comptabilisés, dont 3 ignorés**, sans erreur : réécritures, cache toolchain, code_fp, pso_offline, lecteur BAHS, chaîne et split strict. Les tests nécessitant des outils Apple ne sont pas prétendus exécutés sur Linux. Quatre workflows YAML et chaque bloc shell validés ; dépendances DAG et conditions de checkpoint/finish testées. Gateway déployé atomiquement, dispatcher dernier ; readiness v12/v11 PASS ; CAS v12 actuellement vide, ce qui est normal pour cette nouvelle chaîne.
+
+Tentative de scripts/regress.py check pour cinq jeux (OOT2, BOTW, TOTK, Pokémon Scarlet, Bananza) : indisponible sur CachyOS, import libproc.dylib échoue. Ces jeux couvrent mémoire/mesh/variantes/gardes ; aucune régression GPU cinq-jeux revendiquée. Préflight Apple réussi : suites du traducteur verrouillé, host Mac, sync-wait CPU,22 fixtures GPU compilées (pas exécutées sur VM), export R/M et archives iOS réelles, caches et index stables, entrée pull réfléchie, puis app iOS de production compilée/éditée de liens. Test M5 de la v12 encore requis.
+
+Preuves sous resultats : oot2-v12-profile-verified-20261119.json, oot2-v12-workflow-check-20261119.json, oot2-v12-pipeline-tests-20261119.log, oot2-v12-native-tests-20261119.log, oot2-v12-five-game-regression-20261119.log. Split privé dans oot2-v12-split-20261119. Shaders extraits et données de jeu absents du dépôt public.
+
+## Validation publique réussie et durabilité des sauvegardes
+
+PR **95 draft** : https://github.com/Domessy/ffr-ipados-build/pull/95. Contrôle Apple public **44593528018**, commit e5f1a0d6e523c44326ac1d1c36ca15c79b6c11fb ; toutes les étapes réussies, terminé le 19 novembre à19:06 UTC. Compilation et édition de liens de production iOS réussies ; producteur natif R/M, archives iOS/g17g et réemploi du cache validés, y compris le parcours pullmain distinct. Fixtures CPU exécutées ; 22 fixtures GPU compilées uniquement. Aucun transfert de données privées dans ce contrôle.
+
+Revue du transport : l’exporteur CAS envoyait les index avant les payloads par ordre alphabétique. Une coupure SSH pouvait donc exposer un index sans ses fichiers, malgré la conservation des versions. Correction générique : exporter toutes les données puis les index. Test reproduisant effectivement l’échec de l’ancien exporteur et la réussite du nouveau ; **441 tests pipeline passent**. Preuve resultats/oot2-v12-index-order-red-green-20261119.json. Cette correction du transport ne change ni source native, ni patch/recette, ni générateur d’archives testés par44593528018 ; la première étape de chaque job privé réexécutera les tests du dernier commit.
+
+Les sauvegardes utilisent deux parcours ordonnés dans la même lecture SQLite : données puis index, sans tri temporaire des blobs binaires. Le plan de requête confirme l’absence de TEMP B-TREE. Preuve : resultats/oot2-v12-cache-stream-plan-20261119.json. Dernier commit fonctionnel **01b95ed480c1b9b04001ad6c43eca860692d2194**. Diff depuis le commit Apple : documentation, exporteur CAS et son test uniquement ; code natif, recette, défauts, workflows et outils de préchauffage strictement identiques. Log Apple conservé : resultats/oot2-v12-public-44593528018.log ; bilan : resultats/oot2-v12-prepared-20261119.json.
+
+## Protocole après construction de la v12
+
+Conserver la sauvegarde et la v11. Comparer le même trajet Kokiri pendant20 min avec les mêmes réglages, Metal4 pipelines activé, puis entrée/sortie d’un bâtiment et seconde session à chaud. Relever durée du préchauffage, chutes FPS et leur durée, sol, porte brillante et feuilles caméra immobile. Pour isoler les deux options expérimentales mémoire, comparer ensuite avec DM_NVN_UPLOAD_IDLE_MS=0 et DM_NVN_UPLOAD_SRC_MB=0 dans Documents/env.txt, une option à la fois. En cas de fermeture, garder log.txt, heure exacte et JetsamEvent. Aucun gain mémoire/FPS M5 ni absence de scintillement affirmé avant ces essais.
+
+
+## Veille OOT2 — 20 novembre 2026
+
+Comparaison figée v12 préparée 087faba98da29811e59e52658e1d51715258830e → main d43d4355865c130759f26727c5aeaf37c7be79d5 (20 novembre,05:34 UTC) :28 nouveaux commits. Aucun fichier du profil dm/games/0400486024DEC000 modifié, README et listes de préchauffage compris. Dernier changement du README :31fdefeb,19 novembre03:09 UTC ; les quatre correctifs mémoire sont déjà dans la v12 préparée. La v11 livrée reste distincte et ne les contient pas.
+
+Hors page OOT2, trois correctifs NVN applicables en général :950212b9 suit les écritures CPU dans certaines textures compressées à disposition sparse sur pool non virtuel (Bloodstained) ; d43a3790 utilise des vues float sur les images-buffer entières (histogramme Skywalker Saga) ; ce41059a remplace le mélange ADD/ONE/ZERO par une écriture directe sur les cibles float (bloom infini Skywalker Saga). Ils n'ont pas été validés sur OOT2/iPad : aucun lien causal établi avec les feuilles ou la porte brillante. b95a6b24 corrige la synchronisation de captures diagnostiques des producteurs OpenGL/Vulkan, pas un correctif FPS OOT2 démontré. Le rewriter5c198742 conserve les bornes32 bits ;81f8e8ce répartit les sauts entre zones accessibles, tous deux validés sur d'autres jeux. Nombreux autres ajouts OpenGL/Vulkan/profils.
+
+Main annonce désormais la chaîne e641898384f7, contre d80be0f9fadd préparée. Une migration complète nécessite de revalider la chaîne et les outils ; ne pas relabeller les caches ni considérer la validation Apple de la v12 actuelle comme couvrant ces28 commits. Décision de cette veille :aucun changement de source/defaults/workflow, aucun build lancé. Preuve détaillée locale :resultats/oot2-upstream-watch-20261120.json.
+
+Sources :https://github.com/seedds/nxnative/compare/087faba98da29811e59e52658e1d51715258830e...d43d4355865c130759f26727c5aeaf37c7be79d5 ; https://github.com/seedds/nxnative/blob/d43d4355865c130759f26727c5aeaf37c7be79d5/dm/games/0400486024DEC000/README.md .
+
+
+## Run v12 lancé — 20 novembre 2026,07:08 Paris
+
+Run **44685671639** :https://github.com/Domessy/ffr-ipados-build/actions/runs/44685671639 ; branche experimental/oot2-v12-complete-upstream-20261119, commit2f0e08d6542ef2b405b2997574ca41f3ed8a20ff. Un seul dispatch HTTP204, confirmé in_progress. Inputs build / ipad-v12 / local-bundle. Source v12 prévue087faba98da29811e59e52658e1d51715258830e, chaîne d80be0f9fadd ; les28 commits de la veille suivante ne sont pas ajoutés à ce run validé.
+
+Préflight local :201 tests OOT2 réussis, NUP sélectionné et identité contrôlés, RomFS local prêt26247576430 octets ; CASv12 vide pour cette nouvelle chaîne. Pas d'autre build actif avant dispatch. Sur GitHub, checkout, tests pipeline et secrets réseau réussis ; préparation Xcode/Metal et nettoyage disque en cours au premier contrôle. La compilation du jeu et les transferts n'ont pas encore commencé à cet instant. Reprise automatique éventuelle puis finish/assemblage CachyOS prévus ; aucune IPA v12 livrée à ce stade. Anciennes livraisons et caches conservés. Preuve :resultats/oot2-v12-run-44685671639-20261120.json.
+
+
+## Veille OOT2 — 21 novembre 2026
+
+Main figé **a63ca65115cbd586ccca3bedc4af89984eddf2e5**,94 commits depuis le relevé d43d4355 du20 novembre,122 depuis la v12 épinglée087faba9. Profil OOT2 désormais modifié :README,game.tsv,patches.py,shader_map.tsv, nouveau shape_anchor.c. Chaîne annoncée **26e1a5f38264**, distincte de d80be0f9fadd de notre v12. Aucun de ces nouveaux commits intégré ni nouveau run lancé durant cette veille.
+
+Priorités pour une future migration :
+- **47578ded / PR3037** :rendu Vert+ pour écrans plus hauts que16:9, DM_SCREEN_ASPECT de1.3 à1.77 (4:3 possible), caméra/HUD/menus ajustés, films conservés16:9.19 hooks installés ensemble après correspondance complète ; test final physique iPad du titre encore attendu. Cette option augmente la surface rendue et n'est pas une optimisation FPS démontrée.
+- **f7ae8a3a / issue3103** :alias virtuel4→8 Gio, réservation12.5→16.5 Gio, pour éviter une image blanche à la Chambre des Sages faute de trou aligné50.03 Mio. Transition validée Mac et confirmée iPhone18 Pro. Il s'agit d'espace d'adressage virtuel, pas de16.5 Gio de RAM résidente automatiquement allouée ; à mesurer sur notre M5.
+- **3ec5b785 / PR2831** :corrige le débordement des offsets runtime de gather sur Metal ; trois shaders OOT2 changés dans la comparaison amont, pas de nouvelle erreur/interface. Pas de preuve que cela règle nos feuilles ou notre porte.
+- **32fe34ef / PR3069** :contourne SIGBUS du compilateur mesh en gardant certains helpers subgroup hors ligne.44 sources changées/42847 shaders compilés ;164 descripteurs validés hors appareil pour les cibles documentées Mac. Retests M1/M2 affectés ouverts ; pas de gain FPS revendiqué (A/B M4 dans la variation), couverture iPad/g17g à revalider.
+- **c4f12d24 / PR2868** :retire le staging sur un worker pour éviter de bloquer la file feedback Metal4 ; cause du gel iPhone initial encore ouverte. **6df16dbe / PR2864** borne l'attente graphique en arrière-plan à3s et découple la persistance ; validation appareil encore ouverte.
+- **f539b2dc / PR3060** :diffère les écritures périodiques d'archives pendant le jeu fenêtré ; bénéfice longs à-coups mesuré sur Mario Kart Mac, aucun gain OOT2/iPad démontré.
+- **9df3c09f / issue2920** :NDVE reste actif après interruption du compilateur ; film titre OOT2 validé Mac. **2edad182** :ordonnancement audio amélioré pour les underruns ; iOS/power non validés.
+- **c075ab26 / PR3010** :officialise la même suppression de faux shader ce0eba6c3584814d et décalage3022 indices que notre rafraîchissement local déjà validé ;42847 clés conservées et autres tables inchangées. Pas42847 nouveaux shaders à récupérer.
+
+Build :72e81a32 évite des scans de tables redondants ;588a5d72 mutualise les sondages d'archives ;6aaf73ba décode les zstd sans sous-processus par fichier. Gains totaux OOT2 non mesurés. Le mode math relaxed de caccf926 est nouveau sur Mac, déjà utilisé iOS. Attention au loader8c94bd1e :libère les mappings shader mais utilise de la mémoire malloc ; le probe amont coûte environ219 Mio résidents supplémentaires à charge égale. Ce n'est pas une réduction mémoire démontrée pour notre iPad.
+
+Preuve :resultats/oot2-upstream-watch-20261121.json (messages, diff exact du profil et README figé). Sources :https://github.com/seedds/nxnative/blob/a63ca65115cbd586ccca3bedc4af89984eddf2e5/dm/games/0400486024DEC000/README.md et https://github.com/seedds/nxnative/compare/d43d4355865c130759f26727c5aeaf37c7be79d5...a63ca65115cbd586ccca3bedc4af89984eddf2e5 .
+
+
+# OOT2 v13 — préparation du 21 novembre 2026
+
+## État
+
+Branche experimental/oot2-v13-complete-upstream-20261121, depuis la v12. Source officielle figée **a63ca65115cbd586ccca3bedc4af89984eddf2e5**, **122 commits après v12** (28 puis94 relevés), chaîne réellement recalculée **26e1a5f38264**, recette **efd65d45793f2fd3d236a5d09b34175f15fad6dd341ced5a9331464ca33e4f1e**. Toutes les nouveautés de ces commits conservées, sans cherry-pick partiel. Au terme de la préparation, aucun build privé v13 n’avait été lancé. **Préparation terminée :préflight Apple public44929593636 SUCCESS**, compilation iOS et archives comprises. PR96 draft prête pour le build privé, lancé ensuite sous le run44930522270 (état courant en fin de document).
+
+Le run v12 **44685671639** a terminé build et finish SUCCESS ; reprise non nécessaire. Livraisons et caches v11/v12 conservés. La livraison v12 doit encore faire l'objet d'un contrôle indépendant avant de l'annoncer vérifiée de bout en bout.
+
+## Code et options
+
+Profil officiel :alias virtuel8 Gio/réservation16.5 Gio pour la transition Chambre des Sages, écran Vert+4:3 avec caméra/HUD/menus adaptés et films16:9 ; table BAHS corrigée déjà en amont, aucune seconde transformation appliquée. Le vérificateur impose les empreintes des huit fichiers du profil, les42847 clés, les indices contigus et les tailles virtuelles. Les données des tables BAHS correspondent au rafraîchissement v12, seuls les commentaires diffèrent.
+
+Chaîne :offsets runtime gather corrigés et helpers subgroup mesh hors ligne pour contourner un crash du backend Apple. Autres nouveautés complètes :staging libéré hors feedback Metal4, transition arrière-plan bornée, écritures périodiques des archives différées pendant le jeu, reprise NDVE après interruption compilateur, ordonnancement audio, correctifs textures/vues/blend, scans de tables réduits, sondages d'archives partagés et zstd sans sous-processus par fichier. Les gains FPS/mémoire M5 ne sont pas présumés. Le nouveau chargement des metallibs utilise des données possédées plutôt que des mappings retenus :cela corrige un épuisement d'adresses mais peut augmenter la mémoire résidente.
+
+Exporter metadata-only rebasé sur le nouveau lib_from_map ; la propriété upstream des octets et le digest sont conservés, l'association du chemin et les constantes suivies sont réservées à OOT2_FULLWARM_TOOL. En production les macros restent les opérations originales. Fixture pullmain/Short4, constantes, fragment fusionné, profondeur et alias stage4/7 conservé. Le NUP éphémère est libéré après extraction, identité vérifiée, uniquement sans siblings ni DLC externe ; l'ancre a été adaptée à stage_external_dlc. Tests de refus/suppression réelle sur données synthétiques.
+
+Défauts conservés :DM_GUEST_FILE=1,DM_NVN_RT_RECYCLE=1,DM_GFX_SCALE=1,DM_FPS_HOLD=off,DM_NVN_UPLOAD_IDLE_MS=2000,DM_NVN_UPLOAD_SRC_MB=96. Aucun aspect forcé par env.txt :le lanceur iOS amont choisit Match screen (auto) par défaut, et propose16:9 après correspondance des hooks.4:3 peut augmenter le coût GPU ; commencer les comparaisons au même format que v12. Documents/env.txt prioritaire.
+
+## Workflow et transfert
+
+Alias enregistré prebake-oot2-full-v8.yml, copie identique build-oot2-v13.yml. Inputs build / ipad-v13 / local-bundle. Build → resume éventuel sur Mac frais → finish ; seule pause75 avec cache durable autorise la reprise, une seconde pause/une vraie erreur échoue. Identités et chemins v13 séparés :shader-cache-v13,shader-cache-conflicts-v13,cache-transfer-v13, checkpoints/hostkits/slim/logs v13. Aucun index v12 relabellé. Snapshot SQLite+blobs et sorties Mac/iOS, chaînes et SHA contrôlés avant NUP ; export données avant index sans tri des blobs ; place disque contrôlée avant cache/NUP et après restauration ; progression transfert octets/pourcentage conservée. NUP toujours nécessaire par nouveau workspace Mac. RomFS original assemblé dans l'IPA sur CachyOS ; sources et données privées hors GitHub.
+
+## Vérifications
+
+**461 tests pipeline PASS**. **243 tests natifs comptabilisés,5 ignorés** sur CachyOS (Metal/GPU indisponibles). Suite ARM64 Unicorn des hooks OOT2 exécutée. Split complet186583 fichiers/42847 shaders :les quatre tables de données correspondent exactement au profil officiel, zéro RED. Réécriture réelle de main réussie :SCREEN_ASPECT=1,DYNAMIC_RESOLUTION=1 ; empreinte du binaire privé conservée localement. Préparation depuis fichiers propres et chaîne recomputée PASS. Quatre workflows/90 blocs shell vérifiés, DAG/pause/finish testé. Gateway déployé atomiquement (dépendances puis dispatcher), readiness v13 et v12 PASS, CAS v13 vide.
+
+Préflight Apple réussi :outils verrouillés ; tests gather/mesh/shape/NUP/BAHS et mémoire (fixture native compilée avant sa suite Python) ; host Mac ;28 fixtures graphiques compilées dont lifecycle CPU exécuté ; producteur R/M réel et archives iOS/g17g synthétiques, réemploi et index stables ; app iOS de production compilée/éditée de liens. Les fixtures GPU ne seront pas exécutées sur le runner sans Metal4. Régression complète cinq jeux demandée (OOT2,Bananza pour gather/mesh, BOTW/TOTK pour mémoire/pipeline, Skywalker Saga pour blend/vues) :outil indisponible sur Linux à l'import libproc.dylib, aucun résultat GPU cinq-jeux revendiqué.
+
+Preuves locales resultats/oot2-v13-{pipeline-tests,native-tests,private-split,rewrite,profile-verified,rewrite-verified,workflows,five-game-regression}-20261121.*. Données privées dans oot2-v13-split-20261121 et oot2-v13-rewrite-20261121, jamais dans le dépôt public.
+
+## Protocole iPad après construction
+
+Préserver sauvegarde et ancienne IPA. Comparer20 min de Kokiri puis intérieur/extérieur, mêmes options et16:9, Metal4 pipelines activé ; relever préchauffage, fréquence/durée des drops, porte brillante, feuilles caméra immobile, sols et fermetures. Refaire à chaud. Tester ensuite Picture shape/Match screen :HUD/menus aux bords, films non étirés, comparaison du coût GPU. La Chambre des Sages exige une sauvegarde qui atteint cette transition. Tester enfin arrière-plan/retour ; conserver log.txt, heure et JetsamEvent en cas de fermeture. Les défauts idle2000ms/source96MiB restent expérimentaux, A/B possibles avec0 une option à la fois.
+
+PR96 draft. Premier contrôle public44929325351 arrêté avant conclusion pour limiter la suite gather aux réécritures CPU et aux tests du traducteur runtime (ampere_mem) ; la classe OnGpu suppose une exécution matérielle, indisponible sur le runner. Aucun test GPU runtime prétendu réussi. Le contrôle corrigé44929593636 a ensuite réussi.
+
+Contrôle Apple public courant **44929593636**, commit8a1042f5425af00dffba3c875dace39a722cc80e :https://github.com/Domessy/ffr-ipados-build/actions/runs/44929593636 . Toutes les étapes réussies, compilation terminée le21 novembre à17:28 UTC (18:28 Paris). Métadonnées R/M, archives iOS/g17g, réemploi et app de production compilée/éditée de liens validés. Tests de préservation explicitement exercés sur les IPA/checkpoint/cache v12 ;14 tests de réception/reprise passent,461 tests pipeline au total. Au terme de la préparation, aucun build privé v13 n’avait été lancé.
+
+## État final vérifiable
+
+PR **96 draft** :https://github.com/Domessy/ffr-ipados-build/pull/96 . Code testé Apple au commit **8a1042f5425af00dffba3c875dace39a722cc80e** ; dernier commit fonctionnel identique. Les changements suivants ne touchent que documentation, tests de conservation v12 et docstring du gateway (corps strictement identique), vérifiés dans resultats/oot2-v13-apple-scope-20261121.json. Les461 tests pipeline du dernier état passent. Log public complet :resultats/oot2-v13-public-44929593636.log ; bilan :resultats/oot2-v13-prepared-20261121.json.
+
+Le build privé v13 a été lancé ensuite sous le run44930522270 ; voir l’état courant ci-dessous. Chemin opérationnel prêt :workflow enregistré prebake-oot2-full-v8.yml sur la branche v13, mode=build/runtime_variant=ipad-v13/ipa_layout=local-bundle. NUP requis ; première CAS v13 vide. Ne pas modifier le pin ou importer les index v12 lors du lancement. Les preuves de compilation ne remplacent pas les essais de jeu sur M5.
+
+
+## Run v13 lancé — 21 novembre 2026,18:31 Paris
+
+**État courant :run44930522270 IN_PROGRESS**, https://github.com/Domessy/ffr-ipados-build/actions/runs/44930522270 . Branche experimental/oot2-v13-complete-upstream-20261121, commit **b5789daaaaaca5c6990df9a05266d2a5c08e1f87**. Inputs build/ipad-v13/local-bundle. Un seul dispatch HTTP204, aucun build actif ou en attente avant lancement. Source a63ca65115cbd586ccca3bedc4af89984eddf2e5, chaîne26e1a5f38264, implémentation identique à celle validée Apple44929593636 (diff documentation/tests/docstring seulement).
+
+NUP sélectionné et identité validés, RomFS original prêt26247576430 octets, CASv13 vide attendue pour la nouvelle chaîne ; espace local libre2.0T. Sur le runner :checkout, tests pipeline et secrets réseau réussis ; préparation Xcode/Metal/nettoyage disque en cours au premier contrôle. Pas encore de transfert NUP ni de compilation du jeu à cet instant. Reprise automatique éventuelle et finish/assemblage CachyOS prévus. Pas d'IPA v13 livrée à ce stade. Toutes les versions précédentes conservées. Preuve :resultats/oot2-v13-run-44930522270-20261121.json.
+
+
+## Veille OOT2 — 23 novembre 2026
+
+Main figé **ba82ccb91dab7a860fee679f1be7ac8f0775ba22**, **137 commits après la v13 a63ca651**. Nouvelle chaîne annoncée **1f88531870fe**, contre26e1a5f38264. Profil OOT2 :README,patches.py et nouveau smoke.tsv modifiés ; game.tsv,shader_map.tsv,pso_manifest.tsv inchangés dans la comparaison. Aucun de ces changements dans le run v13 épinglé ; aucune modification de source/défauts/workflow ni nouveau run déclenché durant cette veille.
+
+Priorités mémoire et stabilité :
+- **6dc27632 / PR3169** passe les entrées subgroup des helpers mesh par valeur tout en les gardant hors ligne. Complète le contournement32fe34ef de la v13 :par référence, un défaut du compilateur Apple pouvait donner la même valeur à plusieurs lanes et produire des écritures hors des sorties mesh, avec GPU hang après chargement.44 sources mesh changées ;500 shaders natifs et1000 compagnons reconstruits de chaque côté. Résultats et reproductions varient selon machine ; M1/M2 affectés encore à retester, pas de résultat M5 établi.
+- **da242230 / issue2507** répartit les tables de partage de textures et d'écritures CPU par pool, compacte les entrées mortes, abandonne un sous-index à Finalize sans parcourir tout l'historique. Vise les chargements de zone de plus en plus lents après140–200 transitions ; confirmation longue session encore ouverte.
+- **9143b6ff / PR1971** exclut certains pools shader-code de la table brute, pré-verrouille les fichiers guest hors du verrou de résidence avant admission puis déverrouille après commit ; ajuste aussi le pacing30fps. README :M1 iPad32min Deku Tree propres pour le chemin driver-wire ; cas MacCPU-fault encore ouvert. Mesures iPhone17 rapportées :317MB/223pools exclus, Kokiri14–17→27–30fps ; non transposables au M5.
+- **3dd1f7a6** exclut les textures/pools CPU_NO_ACCESS non éligibles des admissions brutes et abaisse le seuil de chunking512→256MB. README rapporte environ31MB au lieu305MB câblés dans le cas iPhone17, pas une mesure du build M5.
+- **d08d7da6** traite la pression mémoire OS, retire les re-upload spares inactifs après3s et évince les textures uploadées inactives30s. Balayage périodique10s seulement pour working set Metal<6GB, éviction aussi sous pression ; ne pas prétendre le balayage périodique actif sur notre M5 sans relever son budget. **de348580 / PR2714** ajoute des autorelease pools aux cinq workers pipeline ; test synthétique256→1 temporaire vivant, effet du pic mémoire OOT2 inconclusif dans les essais rapportés.
+
+Rendu et cadence :
+- **dbefe889 / issue3202** met à jour l'objet caméra et les champs fovy/tan/aspect en plus de la matrice. Corrige le culling16:9 et les ombres mal ajustées en Vert+ :objets qui disparaissent aux bords et ligne sombre sur le sol. Mac4:3/16:10 vérifié,16:9 inchangé ; iPad/Duo physique encore à vérifier.
+- **b3d287fe / PR1903** active Render scale0.5–1.0 pour OOT2, défaut1.0, avec recalcul des tailles et gardeDRS. **c12000da / PR1954** adapte le seuilDRS à la cibleFPS (30fps :83→166), pour éviter une baisse de résolution inutile quand le rendu tient30. Les gains M4Pro/M2 documentés ne prouvent pas un gain M5.
+- **5fc927d5 / PR2840** ajoute40fps avec pas1/120s et capacitéFRAME_STEP_120, trois ticks par image. Écran120Hz requis ; repli30 sur écran incompatible/mode économie/thermique/DM_PRESENT_LINK=1. Tests Mac et ancien build iPhone encourageants ; main courant iPad non testé. Un lecteur interne tronque le ratio :effet exact encore ouvert.
+- **4add5fbb** adopte les archivesp*.mtl4a produites pendant la préparation avant la première image, évitant leur recompilation dans la même session. À revalider avec notre export complet iOS. Les corrections de cadence30fps de9143b6ff ont des essais M1iPad (gaps66.7ms fortement réduits), pas de mesure M5.
+
+Autres nouveautés applicables à une future migration :replay CPU (a359f9e6 lookup64KB,c1bd080a streams réellement lus,e49e4814 listes de bindings,3a7e53d3 réemploi des vues,5ccb82ad réduction retain/release et0b09b66d contrôle de serial) mesuré/profilé surtout sur Bananza ; aucun gain OOT2 affirmé. **e3f2d21f / PR2610** nettoie les sorties partielles et traite ENOSPC proprement pendant l'écriture des images shader ; ne supprime pas le besoin de garde disque. Ajouts de rapports Mac/iPhone et haptics8BitDo/Pro Controller surtout Mac.
+
+Prochaine intégration suggérée :priorité mémoire/mesh/Vert+ puis cadence et réglages optionnels ; conserver les réglages de comparaison par défaut plutôt que promettre un gain global. Migration complète = nouvelle validation Apple + reconstruction de la chaîne, sans relabeller les caches v13. Aucune compilation nouvelle pour cette veille. Preuve détaillée :resultats/oot2-upstream-watch-20261123.json. Sources figées :https://github.com/seedds/nxnative/blob/ba82ccb91dab7a860fee679f1be7ac8f0775ba22/dm/games/0400486024DEC000/README.md et https://github.com/seedds/nxnative/compare/a63ca65115cbd586ccca3bedc4af89984eddf2e5...ba82ccb91dab7a860fee679f1be7ac8f0775ba22 .
+
+
+## Run v14 lancé — 23 novembre 2026 à 12 h 23 (Paris)
+
+Le run GitHub 45164778004 est en cours sur le commit 2cbe205580ef4974d32e9a8991ab8bda0ec48961. La PR 97 intègre les 137 commits amont jusqu’à ba82ccb91dab7a860fee679f1be7ac8f0775ba22, dont la gestion de la pression mémoire, les correctifs mesh et Vert+, l’échelle de rendu, la cible 40 FPS et l’adoption des archives au démarrage.
+
+L’empreinte recalculée de la chaîne shader est 108c5f92c3c4. Le fichier d’en-tête amont annonçait 1f88531870fe et a été régénéré dans la préparation. L’exporteur iOS suit les nouvelles constantes Metal de mélange et de double source. La v14 utilise un cache et des sorties dédiés. Les caches et livraisons antérieurs sont conservés.
+
+480 tests pipeline réussis et 136 tests natifs comptabilisés, dont un ignoré. La préparation depuis les sources propres, la syntaxe des workflows et la passerelle NUP/RomFS ont été vérifiées. Le contrôle Apple s’exécute dans le run avant le transfert du NUP. Après une pause avec cache confirmé, la reprise est automatique. L’assemblage final reste sur CachyOS. Les performances et la stabilité à 40 FPS et en 4:3 restent à mesurer sur le M5.
+
+- Run GitHub https://github.com/Domessy/ffr-ipados-build/actions/runs/45164778004
+- PR https://github.com/Domessy/ffr-ipados-build/pull/97
+
+
+## Relance v14 après correction du test Metal — 23 novembre 2026
+
+Le run [45164778004](https://github.com/Domessy/ffr-ipados-build/actions/runs/45164778004) s’est arrêté au contrôle Apple avant le transfert du NUP. Le test amont `test_material_word_beside_float_bits` attendait les écritures par cible dans leur ancienne forme. Le correctif vérifie les mêmes écritures et les nouvelles conditions de double source. La chaîne shader reste `108c5f92c3c4`. Le cache v14 est vide.
+
+Les 480 tests du pipeline passent. Les suites natives ciblées ont compté 82 tests, dont 4 ignorés faute d’outils Apple sur CachyOS. La préparation depuis une copie propre a réussi. La [relance 45174506392](https://github.com/Domessy/ffr-ipados-build/actions/runs/45174506392) utilise le commit `d4ef0c3114904a3abd4c5e59a4db2efdaddd7a34`. Le test corrigé doit encore passer sur le runner Apple.
+
+
+## Deuxième relance v14
+
+Le run [45174506392](https://github.com/Domessy/ffr-ipados-build/actions/runs/45174506392) a franchi les tests Python et la compilation du moteur Mac, puis échoué sur la cible de test `t_pso_pending`, avant transfert du NUP. Le journal tronqué masquait le diagnostic initial. Le code épinglé montre trois fixtures qui assignent directement le retour `void *` de `pso_get_` à un objet Objective-C sous ARC. Elles utilisent désormais `pso_get`, qui effectue le pont explicite déjà utilisé par le moteur. Les workflows affichent désormais les diagnostics de compilation en plus de la fin du journal.
+
+La préparation propre et les 480 tests du pipeline passent. La chaîne `108c5f92c3c4` reste identique et le cache v14 est vide. La [relance 45179971400](https://github.com/Domessy/ffr-ipados-build/actions/runs/45179971400) utilise le commit `d1eae53dee7a52326eaef8083905c590bbbb3bd2`. La compilation Apple de ces changements reste à confirmer.
+
+
+## Reprise de la finition v14 depuis le checkpoint
+
+Le run [45179971400](https://github.com/Domessy/ffr-ipados-build/actions/runs/45179971400) a réussi le job build. Le journal privé confirme 42 847 bibliothèques iOS et le checkpoint vérifié sur CachyOS fait 3 115 453 447 octets (SHA-256 `a65844f2f1491a1f6bbef2a5dfb235987371e97c74ce3b42ea86598aef0ed5b9`). Le job finish a restauré ce fichier puis a échoué durant la phase render/mesh avant la première archive. La cause de l’échec du compilateur reste à établir. Le workflow supprimait la clé SSH avant d’envoyer le journal privé, ce qui explique l’absence du diagnostic détaillé sur CachyOS.
+
+Le commit `3830913` déplace le nettoyage après l’envoi des journaux privés. L’ordre et la syntaxe des étapes ont été vérifiés dans les trois jobs et les 480 tests du pipeline passent. [Run 45240857082](https://github.com/Domessy/ffr-ipados-build/actions/runs/45240857082) lancé en mode `finish` depuis le checkpoint existant. Ce mode reprend la création des archives sans transfert du NUP ni reconstruction des 42 847 shaders. Le journal privé `oot2-v14-archives.log` sera transmis avant le nettoyage. La livraison de l’IPA avec préchauffage reste à confirmer.
+
+
+## Diagnostic de la finition v14 et contrôle Apple avant relance
+
+Le run [45240857082](https://github.com/Domessy/ffr-ipados-build/actions/runs/45240857082) a transmis son journal privé. L’export des descripteurs a compté 7 138 entrées de rendu et 164 mesh, dont 13 passes de profondeur à traiter sur l’appareil, et zéro erreur d’export. Metal a rejeté le deuxième groupe pendant la compilation hors ligne iOS. Un attribut par défaut de 16 octets commence à l’offset 16 alors que le pas du tampon constant est 16.
+
+Le commit `1dd8361` comptabilise séparément ce cas précis pour le préchauffage sur l’appareil. Le filtre est limité au tampon constant 30, au pas 16, à l’offset 16 et aux formats Float4, Int4 et UInt4. Il ne modifie pas les descripteurs du moteur ni la chaîne shader. Les descripteurs archivés gardent leurs index natifs et la somme des catégories couvre toutes les lignes de rendu. Les 481 tests du pipeline passent et le checkpoint a été vérifié de nouveau. Le nombre exact de lignes concernées dans le jeu sera connu au prochain export réel. Leur compilation effective sur M5 reste à vérifier.
+
+[Contrôle Apple 45254262697](https://github.com/Domessy/ffr-ipados-build/actions/runs/45254262697) lancé sur données synthétiques. Ce contrôle couvre le filtre, la génération des archives iOS et la compilation de l’application. La finition du jeu doit attendre son résultat. Journal de l’échec conservé en privé sous `resultats/oot2-v14-archives-failed-45240857082.log`.
+
+Le contrôle Apple 45254262697 a réussi. Le code et les workflows ont été comparés à la révision testée avant le lancement de la [finition 45256485292](https://github.com/Domessy/ffr-ipados-build/actions/runs/45256485292), depuis le checkpoint vérifié. Les archives du jeu et le nombre réel de lignes à traiter sur iPad restent à confirmer.
+
+
+## Veille OOT2 du 24 novembre 2026
+
+Le main `f5c5a82305dd3b2ab4d0c85eb182df0c36862303` compte 74 commits depuis le pin v14 `ba82ccb9`. Dans le profil OOT2, la comparaison relève le README uniquement. La chaîne annoncée en amont est `8870984a02ba`, contre `108c5f92c3c4` dans notre v14. Une migration complète devra la recalculer et reconstruire les bibliothèques correspondantes.
+
+- `3b882993` (PR 3258) corrige directement le blocage de metal-tt rencontré en v14. Le tampon constant du slot 30 déclare un pas de 32 octets pour accueillir l’attribut de 16 octets à l’offset 16. L’amont a produit 13 archives sur 13 pour iPhone 17 Pro. Le temps de préparation rapporté de 446 à 3,43 s inclut un cache appareil conservé. Le correctif change le descripteur du moteur et mérite une validation cohérente de l’hôte et de l’exporteur iOS. Ne pas modifier uniquement les descripteurs exportés, dont le pas entre dans la clé d’archive.
+- `685d2aec` ajoute des bases mesh Metal 4 spécialisables et leur préchargement via mesh_pairs.tsv. L’essai à froid OOT2 amont mesure le cumul des attentes de compilation mesh à 15,85 s au départ, 6,06 s avec préchargement et 2,6 ms avec archives. Des pipelines entiers restent nécessaires pour les cas per-primitive concernés par un défaut Metal. Validation M5 iPad requise.
+- `73150dd9` déplace les additions atomiques float dans un helper non inline. Le shader de calcul OOT2 qui faisait tomber le compilateur sur M5/M5 Pro sous macOS 26.6.2 a compilé sur 16 cibles macOS/iOS hors ligne. Retest d’exécution sur le matériel affecté ouvert.
+- `be38b7da` garde les textures et le scaler MetalFX en résidence jusqu’à la fin GPU et évince la résolution la moins récemment utilisée. Cause possible des fautes GPU avec MetalFX et résolution dynamique. Essai ciblé sur M6, confirmation OOT2 en attente.
+- `d2939c1e` publie la progression des bibliothèques mesh, des images de shaders et des tables après la compilation principale. La page signale aussi des changements audio et manette propres au Mac.
+
+La finition v14 [45256485292](https://github.com/Domessy/ffr-ipados-build/actions/runs/45256485292) a réussi. L’IPA locale `ZeldaOcarinaOfTime-ipad-v14-fullwarm-livecontainer.ipa` fait 35 185 337 163 octets. Son rapport embarqué indique 29 archives, 7 101 descripteurs de rendu et 164 mesh archivés, et 37 passes de rendu à préparer sur l’iPad (24 avec attribut par défaut et 13 de profondeur). Le test iPad reste à faire. Veille effectuée sans nouveau run.
+
+[Comparaison officielle](https://github.com/seedds/nxnative/compare/ba82ccb91dab7a860fee679f1be7ac8f0775ba22...f5c5a82305dd3b2ab4d0c85eb182df0c36862303)
+
+
+## Intégration v15 du 24 novembre 2026
+
+La [PR 98](https://github.com/Domessy/ffr-ipados-build/pull/98) intègre les 74 commits amont jusqu’à `f5c5a82305dd3b2ab4d0c85eb182df0c36862303`. La chaîne recalculée `8870984a02ba` correspond à l’en-tête amont. Le moteur et les archives utilisent le pas 32 officiel pour les attributs absents. Le préchauffage conserve les pipelines entiers enregistrés et fournit aussi les triplets mesh générés au compilateur des bases Metal 4. Le test synthétique exporte une entrée d’attribut absent à l’offset 16, vérifie son pas et transmet le descripteur à metal-tt pour la cible iPad.
+
+Les 500 tests pipeline et 170 tests natifs comptabilisés (8 ignorés) passent sur CachyOS. Les 42 847 shaders et quatre tables correspondent au profil officiel. Le split génère 1 286 triplets mesh uniques. Les cinq jeux de régression choisis sont OOT2, Bananza, Splatoon Raiders, BOTW et TOTK. Le banc macOS échoue au démarrage sur Linux faute de libproc.dylib. Les résultats de jeu M5 restent à mesurer.
+
+[Validation Apple 45430356996](https://github.com/Domessy/ffr-ipados-build/actions/runs/45430356996) sur `7423eb4` avant la compilation complète du jeu. Le contrôle précédent 45430290224 a été annulé après correction du chemin de la suite de tests mesh. Le point d’entrée complet est en mode build/ipad-v15/local-bundle. Le nouveau cache est vide. Le NUP et le RomFS sont disponibles et l’IPA v14 est conservée.
+
+
+Le [contrôle Apple 45430356996](https://github.com/Domessy/ffr-ipados-build/actions/runs/45430356996) a réussi sur `7423eb4`. Le journal confirme la génération d’archives iOS de rendu et mesh sur données synthétiques, la réutilisation du cache, l’édition des liens de production et les tests CPU. Le runner compile les fixtures GPU. L’exécution GPU reste à vérifier sur iPad.
+
+Le [run complet 45432822042](https://github.com/Domessy/ffr-ipados-build/actions/runs/45432822042) a été lancé le 24 novembre à 17 h 04 (Paris), sur la révision testée, en mode `build/ipad-v15/local-bundle`. Les archives du jeu, la livraison de l’IPA et le test sur M5 restent en attente.
+
+
+### Test comparatif sur iPad Pro M5
+
+1. Conserver la v14 ou sauvegarder son installation et la sauvegarde de jeu. Charger la même sauvegarde en mode Handheld avec Metal 4 pipelines activé. Garder les mêmes paramètres de résolution, d’upscaling et de fréquence pour les deux versions.
+2. Chronométrer la préparation au premier lancement puis au deuxième. Noter le nombre de pipelines indiqué, s’il est affiché.
+3. Refaire vingt minutes du même parcours, avec un passage intérieur/extérieur, une caméra fixe devant le feuillage et un changement de zone. Noter la durée des baisses de FPS et le retour éventuel du sol bleu, des bandes, de la porte surexposée ou du scintillement.
+4. En cas de fermeture, noter l’heure et le lieu en jeu, puis conserver le JetsamEvent correspondant. Relever son motif et la mémoire de LiveContainer pour comparer à la v14.
+
+## Intégration v16 du 27 novembre 2026
+
+La branche `experimental/oot2-v16-complete-upstream-20261127` et la [PR 99](https://github.com/Domessy/ffr-ipados-build/pull/99) reprennent intégralement l’amont `f36fa59b` (383 commits depuis la v15, chaîne `a05cb08bf288`). Le workflow vérifie le profil versionné et consomme les tables produites par le split. Le build d’archives utilise les descripteurs mesh complets du moteur. Une passe mesh sans fragment et 13 passes de rendu de profondeur sont identifiées localement pour le chemin natif sur l’appareil. L’export doit comptabiliser ces passes et vérifier le nombre de pipelines archivés.
+
+Le split du RomFS v131072 a parcouru 186 583 fichiers et renouvelé les tables de 42 847 shaders sans erreur. Le parseur natif vérifie 24 598 entrées de rendu, 3 527 de calcul et 559 mesh, sans clé périmée ni doublon après normalisation. Les 519 tests du pipeline passent. Sur CachyOS, la suite amont exécutée compte 575 tests dont 176 ignorés. Les tests nécessitant le binaire Apple SPIRV-Cross et le banc mémoire Mac font partie du contrôle Apple. La fixture NUP de Mario a été ajustée au comportement amont des profils sans tables versionnées.
+
+La passerelle locale a confirmé le NUP, la disponibilité du RomFS et l’absence de cache v16 existant. Les caches et l’IPA v15 sont conservés. Le plafond de livraison de l’IPA réduite v16 passe à 32 Gio. Les groupes archivés partagent leurs fichiers entre le cache de finition et le dossier de livraison pour économiser l’espace du runner. [Contrôle Apple 46068919338](https://github.com/Domessy/ffr-ipados-build/actions/runs/46068919338) lancé sur `3195a9e`. Le contrôle précédent a été annulé après l’ajustement du budget et des fichiers d’archives.
+
+### Lancement du 28 novembre
+
+Le [contrôle Apple 46068919338](https://github.com/Domessy/ffr-ipados-build/actions/runs/46068919338) a réussi sur `3195a9e`. Le journal confirme la génération d’archives iOS de rendu et de mesh à partir de données synthétiques, la réutilisation des archives, les tests CPU et la compilation du projet iOS de production. Le test local du profil généré a aussi confirmé les modules de v131072 et la reprise des correctifs et du manifeste de préchauffage.
+
+Le [run v16 46089154557](https://github.com/Domessy/ffr-ipados-build/actions/runs/46089154557) a été lancé le 28 novembre à 1 h 40 (Paris) sur la révision testée en mode `build/ipad-v16/local-bundle`. La nouvelle chaîne démarre avec son propre cache. L’IPA est assemblée sur CachyOS après réception des archives vérifiées. La finition et l’essai sur iPad restent en attente.
+
+Comparer la v16 à la v15 sur la même sauvegarde et avec les mêmes réglages. Chronométrer les deux premiers démarrages et répéter le parcours de vingt minutes avec la caméra immobile devant le feuillage, une porte et un changement de zone. Relever les baisses de FPS et leur durée. En cas de fermeture, conserver le rapport à l’heure du test pour distinguer mémoire et incident GPU.
+
+## Correction des checkpoints v16 en cours de build
+
+Le 28 novembre, le [run 46089154557](https://github.com/Domessy/ffr-ipados-build/actions/runs/46089154557) continuait à compiler malgré les échecs répétés des sauvegardes intermédiaires. Le dernier journal reçu avant intervention indiquait 32 264 shaders sur 42 847 (75 %). La route de réception appelait `receive_cache`, méthode simulée par le test et absente du lanceur réel. Elle appelle désormais `write_cache`, déjà utilisé par les autres routes de cache. Le correctif serveur a été publié atomiquement sans annuler ni relancer le build.
+
+Les reçus de disponibilité RomFS et de checkpoint v16 suivent désormais le format historique V12 attendu par les deux workflows. Les commandes, le cache, les fichiers et la validation de chaîne restent propres à la v16. Le test lance la vraie commande forcée dans un dossier isolé, vérifie un premier import et un réimport identique, et contrôle la conservation du cache précédent. Les 520 tests du pipeline passent.
+
+### Checkpoint v16 reçu et export du kit de reconstruction corrigé
+
+Le [run 46089154557](https://github.com/Domessy/ffr-ipados-build/actions/runs/46089154557) a réussi le job build et la réception du checkpoint de l’IPA compilée. La finition a démarré depuis ce checkpoint. L’export optionnel du kit de reconstruction a échoué parce que le nouveau profil de shaders généré par nxnative contient un lien `patches.py` vers le profil versionné.
+
+L’exporteur accepte ce seul lien s’il pointe directement vers le fichier attendu dans la révision contrôlée, puis stocke les octets du fichier régulier dans l’archive. Les autres liens restent refusés. Le test d’archive compressée vérifie le contenu exact et le test négatif couvre les destinations externes et les liens en chaîne. Les 521 tests du pipeline passent. Le correctif est disponible pour les prochains runs. Le kit de ce build reste absent et le workflow de finition poursuit sa propre reprise.
+
+## Intégration v17 du 29 novembre 2026
+
+La [PR 100](https://github.com/Domessy/ffr-ipados-build/pull/100) intègre les 186 commits du relevé, jusqu’à `9e2d31c2ae1aca781d2e660b17289626f8433eb7`. La chaîne `a3bb03332999` reçoit un cache séparé. La v16 et son cache sont conservés. Le manifeste gzip de l’amont est emballé tel quel. La finition en vérifie l’empreinte, le décompresse avec des limites de taille et passe le fichier gzip aux outils natifs. Les identités d’archives utilisent les spécialisations et les masques du moteur. Les 15 passes mesh sans fragment sont comptabilisées pour le chemin natif sur l’appareil.
+
+Le split local a produit 42 847 shaders sans erreur. Le parseur natif a validé 31 246 entrées de rendu, 3 533 de calcul et 954 mesh, sans doublon canonique ni clé périmée. Les 541 tests du pipeline passent. La suite locale amont compte 587 tests, dont 183 ignorés. Les suites nécessitant le banc mémoire Apple et le SPIRV-Cross Apple sont réservées au runner macOS. La passerelle a confirmé le NUP, le RomFS et le cache v17 initialement vide.
+
+Le premier contrôle Apple [46266885772](https://github.com/Domessy/ffr-ipados-build/actions/runs/46266885772) a révélé que le test de l’exporteur de kit utilisait le chemin temporaire macOS sous son alias. Le test utilise maintenant le chemin canonique, comme le générateur amont. Le [contrôle Apple 46266979326](https://github.com/Domessy/ffr-ipados-build/actions/runs/46266979326) vérifie `4aa5d11` avant le build privé.
+
+Pour le test iPad, comparer d’abord v16 et v17 en SDR, à réglages identiques, sur la même sauvegarde. Chronométrer la préparation à froid et à chaud, noter les longues baisses de FPS et comparer le feuillage caméra fixe. Tester le HDR à part et relever l’heure d’une éventuelle fermeture pour corréler le journal mémoire et le JetsamEvent.
+
+Le contrôle Apple 46266979326 a réussi sur `4aa5d11`. Il a vérifié le chargement du manifeste gzip synthétique, la génération des archives Metal iOS de rendu et mesh, leur réutilisation et la compilation de l’application iOS. Le [run complet 46268329070](https://github.com/Domessy/ffr-ipados-build/actions/runs/46268329070) a démarré le 29 novembre à 14 h 36 (Paris) sur cette révision, en mode `build/ipad-v17/local-bundle`. Les archives du jeu, l’IPA et l’essai sur iPad restent à vérifier.
+
+## Veille et intégration v18 du 1er décembre 2026
+
+Retour sur iPad Pro M5 avec la v17, écran noir et compteur à 0 FPS au lancement. Le run v17 a réussi et l’IPA locale contient 125 groupes de préchauffage. La somme des fichiers Metal d’archives passe de 7,80 Gio en v16 à 8,66 Gio en v17. Le journal de l’appareil manque pour identifier le point de blocage. Sur v17, le moteur peut retomber sur MTLDevice si les archives ne tiennent pas dans l’espace d’adresses disponible. [Run v17](https://github.com/Domessy/ffr-ipados-build/actions/runs/46268329070).
+
+La [PR 101](https://github.com/Domessy/ffr-ipados-build/pull/101) intègre les 206 commits jusqu’à `f316f3a2be4fca0fcf7ac8fd70fa1dff0e6e6648`, chaîne `a9991526bbf5`. `c3ff3e79` plafonne par défaut le préchauffage iOS à 6 000 entrées, donne la priorité aux pipelines enregistrés sur l’appareil et interrompt la préparation sous pression mémoire. `26c4514e` permet à Metal de lire directement l’image de shaders mappée si l’espace d’adresses le permet. `65edb5af` relance l’éviction des textures inutilisées lors d’une pression mémoire persistante. `bde2e1a5` corrige une incompatibilité de vue de texture dans des shaders d’interface d’OOT2. Le bref retour iPhone du ticket #3561 est favorable avec les correctifs mémoire et sans Metal 4 pipelines. Il ne valide pas le démarrage du M5.
+
+Le manifeste gzip de cette révision contient 31 784 entrées de rendu, 3 534 de calcul et 985 mesh. Le parseur natif a validé chaque clé et le split local a généré 42 847 shaders. L’intégralité des références correspond aux tables générées. Les 561 tests locaux passent. La suite amont locale compte 591 tests, dont 183 ignorés. La nouvelle chaîne dispose d’un cache isolé. Le NUP et le RomFS ont été confirmés par la passerelle, et les versions précédentes sont conservées.
+
+Le premier [contrôle Apple 46599272783](https://github.com/Domessy/ffr-ipados-build/actions/runs/46599272783) a compilé les fixtures mais le test t_shmap_warm a essayé d’initialiser un GPU Metal 4 et a été interrompu par le runtime du runner virtualisé. Le [contrôle Apple 46601171566](https://github.com/Domessy/ffr-ipados-build/actions/runs/46601171566) sur `a61a7f2` conserve sa compilation et exécute les tests CPU et la génération des archives iOS. Au premier essai sur iPad, garder les mêmes réglages que lors de l’écran noir, chronométrer le premier affichage et récupérer `Documents/log.txt`. Relever la préparation, le mode Metal 4 réellement admis, le message de mappage de l’image et toute alerte mémoire. En cas de retour à LiveContainer, conserver le JetsamEvent. Le test comparatif Metal 4 se fait ensuite en changeant cette seule option.
+
+Le contrôle Apple 46601171566 a réussi sur `a61a7f2`. Il a validé les tests CPU et la production d’archives de rendu et mesh iOS à partir d’un manifeste gzip synthétique, ainsi que l’édition des liens de l’application iOS. Le [run complet 46602975520](https://github.com/Domessy/ffr-ipados-build/actions/runs/46602975520) a été lancé le 1er décembre à 8 h 59 (Paris), sur la même révision, en mode `build/ipad-v18/local-bundle`. La génération de l’IPA et le test M5 restent en attente.
+
+## Intégration v19 du 1er décembre 2026
+
+La [PR 102](https://github.com/Domessy/ffr-ipados-build/pull/102) intègre les 78 commits jusqu’à `e237dca70272be79c6a0c6c6f45daa58d1173b4c` après le pin v18. Elle reprend la réutilisation des arguments de rendu, le rafraîchissement des textures échantillonnées après écriture CPU, les changements de cadence et la nouvelle traduction NDSR. Les réglages de démarrage et mémoire de la v18 sont conservés, ainsi que l’IPA v18 qui démarre sur le M5. Les archives préchauffées v19 restent complètes et le manifeste de l’amont est embarqué au format gzip.
+
+La chaîne `8a3bc2cc8e34` a été recalculée et démarre dans un cache isolé. Le split vérifie les 42 847 shaders. Le parseur natif valide 31 801 R, 3 534 C et 985 M, sans doublons canoniques ni référence périmée. Le profil de travail reprend les modules exacts de v131072, les correctifs et le manifeste. Les 581 tests du pipeline passent. La suite amont locale compte 616 tests, dont 195 ignorés. La passerelle confirme le NUP, le RomFS et l’état initial du cache v19. La dernière IPA v18 et les caches précédents sont conservés.
+
+Le [contrôle Apple 46740775614](https://github.com/Domessy/ffr-ipados-build/actions/runs/46740775614) vérifie `f29dcc8` avant tout transfert privé. La suite inclut les tests de traduction HMMA et NDVE, les tests CPU de cadence, la compilation des fixtures GPU des pools et des arguments, les archives iOS synthétiques et la compilation de l’application.
+
+Comparer v19 à v18 sur la même sauvegarde et avec les mêmes réglages. Vérifier la première image à froid puis à chaud. En jeu, relever les baisses de FPS, les scintillements à caméra fixe et les transitions de zone. Conserver `Documents/log.txt` et le JetsamEvent correspondant si l’app se ferme.
+
+Le [contrôle Apple 46740775614](https://github.com/Domessy/ffr-ipados-build/actions/runs/46740775614) a réussi sur `f29dcc8`. Il a validé le traducteur, les tests CPU de clés et de cadence, la production d’archives iOS de rendu et mesh à partir de données synthétiques, leur réutilisation et la compilation de production. Le [run complet 46743810795](https://github.com/Domessy/ffr-ipados-build/actions/runs/46743810795) a été lancé le 1er décembre à 21 h 59 (Paris), sur la révision testée, en mode `build/ipad-v19/local-bundle`. La génération de l’IPA et le test M5 restent en attente.
+
+## Intégration v20 du 2 décembre 2026
+
+La [PR 103](https://github.com/Domessy/ffr-ipados-build/pull/103) intègre les 105 commits jusqu’à `442acc3773ccd47e205f667deab07369bd1eba36` après le pin v19. Cette version reprend le correctif de cadence, le parseur de préchauffage en une passe, les optimisations de lancement des outils Metal, les correctifs du traducteur et la génération d’images NVN optionnelle. Les réglages de mémoire et de démarrage de la v19 sont repris. La génération d’images reste désactivée par défaut pour le comparatif.
+
+La chaîne `c36e233b830b` est isolée. Le split vérifie les 42 847 shaders. Le parseur natif valide 31 962 R, 3 534 C et 987 M, sans doublons canoniques ni référence périmée. Seize passes mesh sans fragment relèvent du chemin natif sur l’appareil. Le profil de travail reprend les modules v131072, les correctifs et le manifeste gzip. Les 601 tests du pipeline passent. La suite amont locale compte 669 tests dont 228 ignorés. La passerelle confirme le NUP, le RomFS et l’état initial du cache v20. Les IPA et caches précédents sont conservés.
+
+Le premier contrôle Apple 46989232599 a été annulé pour appliquer une correction de fixture NUP détectée localement. Le test simulait un import tardif du profil, alors que le script charge désormais ce module avant son point d’entrée. Le [contrôle Apple 46989495266](https://github.com/Domessy/ffr-ipados-build/actions/runs/46989495266) vérifie `baa529d` avant tout transfert privé. La suite inclut les tests de lancement des outils Metal, la compilation des fixtures de génération d’images, les tests CPU de cadence, les archives iOS synthétiques et la compilation de l’application.
+
+Comparer v20 à v19 sur la même sauvegarde avec les mêmes réglages et la génération d’images désactivée. Chronométrer la première image à froid et à chaud, puis noter le framerate, la cadence et la régularité des transitions. Si ce passage est stable, essayer la génération d’images séparément au plafond de 30 FPS. En cas de fermeture, conserver `Documents/log.txt` et le JetsamEvent correspondant.
+
+Le [contrôle Apple 46989495266](https://github.com/Domessy/ffr-ipados-build/actions/runs/46989495266) a réussi sur `baa529d`. Il a validé le traducteur, les tests CPU et les lancements d’outils, la production d’archives iOS de rendu et mesh à partir de données synthétiques, leur réutilisation et la compilation de production. Le [run complet 46991965690](https://github.com/Domessy/ffr-ipados-build/actions/runs/46991965690) a été lancé le 3 décembre à 0 h 09 (Paris), sur la révision testée, en mode `build/ipad-v20/local-bundle`. La génération de l’IPA et le test M5 restent en attente.
+
+## Reprise v20 après interruption SSH du 3 décembre
+
+Le [run 46991965690](https://github.com/Domessy/ffr-ipados-build/actions/runs/46991965690) a validé l’IPA réduite sur le runner, dont 128 groupes de rendu et mesh, puis a échoué avant l’envoi à 9 h 11 (Paris). Les journaux de CachyOS indiquent un arrêt de SSH et Tailscale à 9 h 11 min 04 s pendant le redémarrage. Le délai SSH a expiré à 9 h 11 min 42 s. Les archives de finition sont restées sur le runner. Aucun artefact de livraison n’est publié.
+
+Le checkpoint de l’application a été revérifié sur CachyOS (3 442 439 477 octets) et le RomFS est disponible. Le commit `84b52f6` prévoit 12 tentatives de connexion au maximum si SSH expire ou si le réseau est inaccessible avant l’envoi. Une erreur de réception ou une rupture en cours de transfert reste visible. Les 602 tests locaux passent, dont la simulation d’un redémarrage.
+
+La [finition 47065267052](https://github.com/Domessy/ffr-ipados-build/actions/runs/47065267052) a démarré à 9 h 17 en mode `finish`. Le runner reconstruit les archives Metal depuis le checkpoint, sans retransfert du NUP ni traduction ou compilation des shaders. L’IPA finale reste en attente.

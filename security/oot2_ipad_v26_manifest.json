@@ -1,0 +1,49 @@
+{
+  "base_revision": "f626a0194fadca5cdfb6ea4fe188103d5a5466a0",
+  "shader_chain": "db333cfca3b9",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "7e280e7705c0cc7c61d736c3073fdfc8d8fe9120a8f4e6cc3dd2553afde879bb",
+    "scripts/build_ipa_from_nsp.py": "0922d132e705da12a99ffe203cd2865ceb30a6bef57107435e3f2d43025b2240",
+    "dm/gfx/nvn/nvn_mtl.m": "c96fb1382f72d3203c81b00d17fc867d038e4e3a125716a9ada2d6d56fe36562",
+    "dm/gfx/tests/Makefile": "e30e7879df2403ffae744db829ca45758aeb00d49ab55a8ac47202fa337340d0"
+  },
+  "seed_counts": {
+    "C": 3557,
+    "R": 70506,
+    "M": 2047
+  },
+  "scope": "December 24 snapshot, direct Metal 4 pipelines, NVN residency and replay fixes, iOS in-game quit, and shader translator",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "666cd696c6c26fe519ff99fb625a7ec71c825add6eddfe38c125e20348364a69",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "a00212b2a9121851a48a6e4aeaba6956efb9bc1f766e4e7288b212b48d5f6632",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "767e73a340ba7602c766552629cef962d1d0771dc24d973173952710a30c599d",
+    "game.tsv": "cd6df864b5b1c44ca8f6385deec2623acf5edc1febe6d732e834189556b5d9cb",
+    "patches.py": "1f0e56d61292e11981a271cd04409cfab10ce011bf8e996e936189d7ae555e31"
+  },
+  "screen_aspect_default": "Upstream sized-layer presentation; per-game Vert+ removed by upstream",
+  "upstream_seed_counts": {
+    "C": 3924,
+    "R": 83959,
+    "M": 2571
+  },
+  "other_version_seed_counts": {
+    "C": 367,
+    "R": 13448,
+    "M": 524
+  },
+  "unreconstructable_render_rows": 5,
+  "bias_clamp_render_rows": 6530,
+  "upstream_commits_after_v25": 128
+}

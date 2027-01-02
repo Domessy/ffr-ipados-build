@@ -1,0 +1,50 @@
+{
+  "base_revision": "1005f7ef3825ab3bd51bad38c85ca85f315f095a",
+  "shader_chain": "98a8b8331137",
+  "originals": {
+    "dm/gfx/nvn/dmsh_chain.h": "984b83510cc9846de88d1a510923dc7760396f4d496c62902e98ee53fc34e0a2",
+    "scripts/build_ipa_from_nsp.py": "25f82b1bba1018a2c0646f14ca33e3350ce119b2642995f30c880cb3618ceb58",
+    "dm/gfx/nvn/nvn_mtl.m": "f036fd661f81604cc23e7636927392cbb62ce90e2e575b8a31bd1238f3ce1bdc",
+    "dm/gfx/tests/Makefile": "8804499afa09c9b52e6fb282d3b2b55a98d60b4852dce6618d65b0215093a090"
+  },
+  "seed_counts": {
+    "R": 33779,
+    "C": 3557,
+    "M": 1032
+  },
+  "scope": "December 6 upstream snapshot, Metal texture retirement, shader fixes and startup prewarm guard",
+  "gpu_runtime_validated": false,
+  "patch_sha256": "6ec50d58b8b1cf15c9091d7daec90d8e1209a7d623d6c66d0e5672c640f0de2e",
+  "new_files": [
+    "dm/gfx/nvn/oot2_fullwarm_constants.inc",
+    "dm/gfx/nvn/oot2_fullwarm_export.inc",
+    "dm/gfx/tests/oot2_fullwarm_harness.m"
+  ],
+  "index_mode": "native arch_key and arch_keys_write from identical iOS library bytes; no Mac archive copied",
+  "mesh_identity": "native normalization of NVN2 7 to host 4, deduplicated by optional task and pipeline key",
+  "memory_options": {
+    "DM_NVN_UPLOAD_IDLE_MS": "2000",
+    "DM_NVN_UPLOAD_SRC_MB": "96",
+    "device_comparison_pending": true
+  },
+  "defaults_sha256": "0f4d940162763c051fc03b1e19a9e1bbc91e2a47ea5725a759cc93d6ad52d47b",
+  "registered_profile": {
+    "pso_manifest.tsv.gz": "580639aca324e67aa7ee722cda35396b4686bc390f93694420d6a574b046988e",
+    "game.tsv": "160bf683c179daacf36570512f14902b017049eaf33183dd54fcdb1c7d18229e",
+    "patches.py": "a880fca8c76472d1b614860dadf72566e4d4e1a2a873134a1743a54d4ceda3d9",
+    "shape_anchor.c": "35f1cbe0199510863a860062675496b9166d9bb485b2d77263ff69d46254f5fb"
+  },
+  "screen_aspect_default": "upstream iOS Match screen (auto); optional 16:9 remains available after all hooks match",
+  "upstream_seed_counts": {
+    "R": 47112,
+    "C": 3920,
+    "M": 1554
+  },
+  "other_version_seed_counts": {
+    "R": 13328,
+    "C": 363,
+    "M": 522
+  },
+  "upstream_commits_after_v20": 270,
+  "unreconstructable_render_rows": 5
+}
